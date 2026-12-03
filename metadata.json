@@ -1,0 +1,6 @@
+{
+  "name": "PuneNest",
+  "description": "Verified room discovery, direct owner chat, rent payments, and property management for Pune professionals.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

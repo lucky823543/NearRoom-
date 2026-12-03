@@ -1,0 +1,278 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public profile for tenants, landlords, and property managers in PuneNest.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "accountType": { "type": "string", "enum": ["tenant", "owner"] },
+        "workplaceOrArea": { "type": "string", "maxLength": 120 },
+        "verifiedBadge": { "type": "boolean" },
+        "ratingAvg": { "type": "number" },
+        "ratingCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "accountType", "verifiedBadge", "ratingAvg", "ratingCount", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document for user email, phone, and KYC reference.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "kycReference": { "type": "string", "maxLength": 80 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "updatedAt"]
+    },
+    "RoomListing": {
+      "title": "RoomListing",
+      "description": "Verified room or flat listing across Pune tech parks and residential areas.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "ownerPhone": { "type": "string", "maxLength": 20 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 140 },
+        "area": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "nearbyTechPark": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "address": { "type": "string", "minLength": 4, "maxLength": 240 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "roomType": { "type": "string", "enum": ["Single Private", "Twin Sharing", "1RK Studio", "1BHK Flat"] },
+        "monthlyRent": { "type": "number" },
+        "deposit": { "type": "number" },
+        "availableFrom": { "type": "string", "maxLength": 30 },
+        "genderPreference": { "type": "string", "enum": ["Any", "Male", "Female"] },
+        "amenities": { "type": "array" },
+        "photoUrls": { "type": "array" },
+        "videoUrl": { "type": "string", "maxLength": 750000 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "verified": { "type": "boolean" },
+        "verificationDocRef": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["available", "booked", "maintenance"] },
+        "ratingAvg": { "type": "number" },
+        "ratingCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "ownerName", "title", "area", "nearbyTechPark", "address", "lat", "lng", "roomType", "monthlyRent", "deposit", "availableFrom", "genderPreference", "amenities", "photoUrls", "description", "verified", "status", "ratingAvg", "ratingCount", "createdAt", "updatedAt"]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "Direct owner-tenant communication thread.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "tenantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "lastMessage": { "type": "string", "maxLength": 500 },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "roomTitle", "tenantId", "tenantName", "ownerId", "ownerName", "lastMessage", "lastMessageAt", "createdAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual message inside a direct owner-tenant chat thread.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "senderName", "text", "createdAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Verified room booking, lease lifecycle, and monthly rent status.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "area": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "tenantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "monthlyRent": { "type": "number" },
+        "deposit": { "type": "number" },
+        "moveInDate": { "type": "string", "maxLength": 30 },
+        "leaseEndDate": { "type": "string", "maxLength": 30 },
+        "nextRentDueDate": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "enum": ["pending", "active", "renewal_due", "completed", "cancelled"] },
+        "rentStatus": { "type": "string", "enum": ["paid", "due", "overdue"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "roomTitle", "area", "tenantId", "tenantName", "ownerId", "ownerName", "monthlyRent", "deposit", "moveInDate", "leaseEndDate", "nextRentDueDate", "status", "rentStatus", "createdAt", "updatedAt"]
+    },
+    "RentPayment": {
+      "title": "RentPayment",
+      "description": "Verified payment record for deposits and monthly rent.",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "tenantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amount": { "type": "number" },
+        "paymentType": { "type": "string", "enum": ["booking_deposit", "monthly_rent"] },
+        "paymentMethod": { "type": "string", "enum": ["UPI", "Card", "NetBanking"] },
+        "transactionRef": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "monthLabel": { "type": "string", "minLength": 3, "maxLength": 40 },
+        "status": { "type": "string", "enum": ["verified"] },
+        "paidAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookingId", "roomId", "roomTitle", "tenantId", "ownerId", "amount", "paymentType", "paymentMethod", "transactionRef", "monthLabel", "status", "paidAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Verified rating and review for rooms, landlords, or tenants.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetUserId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reviewerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reviewerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "reviewerRole": { "type": "string", "enum": ["tenant", "owner"] },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "minLength": 3, "maxLength": 1000 },
+        "verifiedStay": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "targetUserId", "reviewerId", "reviewerName", "reviewerRole", "rating", "comment", "verifiedStay", "createdAt"]
+    },
+    "MaintenanceRequest": {
+      "title": "MaintenanceRequest",
+      "description": "Automated maintenance ticket between resident and property owner.",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "tenantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tenantName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["Plumbing", "Electrical", "WiFi/Internet", "Appliance", "Housekeeping", "Security"] },
+        "priority": { "type": "string", "enum": ["Normal", "Urgent"] },
+        "description": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved"] },
+        "ownerNote": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookingId", "roomId", "roomTitle", "tenantId", "tenantName", "ownerId", "category", "priority", "description", "status", "ownerNote", "createdAt", "updatedAt"]
+    },
+    "LeaseDocument": {
+      "title": "LeaseDocument",
+      "description": "Secure lease agreement and legal document metadata synced for offline access.",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "tenantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uploaderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "docType": { "type": "string", "enum": ["Lease Agreement", "Rent Receipt", "Police Verification", "ID Proof", "Society NOC"] },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "fileSizeLabel": { "type": "string", "maxLength": 30 },
+        "contentSummary": { "type": "string", "maxLength": 8000 },
+        "expiryDate": { "type": "string", "maxLength": 30 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookingId", "roomId", "roomTitle", "tenantId", "ownerId", "uploaderId", "title", "docType", "fileName", "fileSizeLabel", "contentSummary", "expiryDate", "createdAt"]
+    },
+    "SavedRoom": {
+      "title": "SavedRoom",
+      "description": "User-bookmarked room listing synced for offline access.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "roomId", "createdAt"]
+    },
+    "SavedSearchAlert": {
+      "title": "SavedSearchAlert",
+      "description": "Saved search criteria for instant alerts on matching Pune room listings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "area": { "type": "string", "maxLength": 80 },
+        "maxRent": { "type": "number" },
+        "roomType": { "type": "string", "maxLength": 40 },
+        "amenities": { "type": "array" },
+        "alertsEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "label", "area", "maxRent", "roomType", "amenities", "alertsEnabled", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public user profiles without PII."
+    },
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated private PII (email, phone, KYC reference) accessible only to owner or admin."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/RoomListing" },
+      "description": "Pune room listings posted by verified owners/property managers."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatThread" },
+      "description": "Direct owner-tenant chat metadata."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages inside an owner-tenant chat thread."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Room bookings, lease dates, and monthly rent status."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/RentPayment" },
+      "description": "Verified deposit and monthly rent payment transactions."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Verified landlord and tenant reviews."
+    },
+    "/maintenance/{requestId}": {
+      "schema": { "$ref": "#/entities/MaintenanceRequest" },
+      "description": "Maintenance requests linked to active bookings."
+    },
+    "/documents/{docId}": {
+      "schema": { "$ref": "#/entities/LeaseDocument" },
+      "description": "Lease agreements and legal documents stored for tenant and owner access."
+    },
+    "/savedRooms/{savedId}": {
+      "schema": { "$ref": "#/entities/SavedRoom" },
+      "description": "User saved rooms."
+    },
+    "/savedSearches/{searchId}": {
+      "schema": { "$ref": "#/entities/SavedSearchAlert" },
+      "description": "Saved search alerts for instant matching notifications."
+    }
+  }
+}

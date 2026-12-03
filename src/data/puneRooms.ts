@@ -1,0 +1,325 @@
+import {RoomListing} from '../types';
+
+export interface PuneAreaMeta {
+  name: string;
+  techPark: string;
+  lat: number;
+  lng: number;
+  avgRent: number;
+}
+
+export interface IndiaLocationMeta {
+  area: string;
+  city: string;
+  state: string;
+  landmark: string;
+  lat: number;
+  lng: number;
+}
+
+export const INDIA_CENTER = {lat: 20.5937, lng: 78.9629};
+
+export const INDIA_LOCATIONS: IndiaLocationMeta[] = [
+  {area: 'Andheri West', city: 'Mumbai', state: 'Maharashtra', landmark: 'Lokhandwala & Metro Hub', lat: 19.1364, lng: 72.8296},
+  {area: 'Bandra West', city: 'Mumbai', state: 'Maharashtra', landmark: 'Linking Road & Bandstand', lat: 19.0596, lng: 72.8295},
+  {area: 'Powai', city: 'Mumbai', state: 'Maharashtra', landmark: 'Hiranandani & IIT Bombay', lat: 19.1176, lng: 72.906},
+  {area: 'Thane West', city: 'Thane', state: 'Maharashtra', landmark: 'Ghodbunder Road & Viviana', lat: 19.2183, lng: 72.9781},
+  {area: 'Vashi', city: 'Navi Mumbai', state: 'Maharashtra', landmark: 'Vashi Station & IT Park', lat: 19.0771, lng: 72.9986},
+  {area: 'Connaught Place', city: 'New Delhi', state: 'Delhi', landmark: 'Central Delhi & Metro Hub', lat: 28.6315, lng: 77.2167},
+  {area: 'Mukherjee Nagar', city: 'New Delhi', state: 'Delhi', landmark: 'North Campus Student Hub', lat: 28.7077, lng: 77.2121},
+  {area: 'Laxmi Nagar', city: 'New Delhi', state: 'Delhi', landmark: 'East Delhi Metro Corridor', lat: 28.6304, lng: 77.2772},
+  {area: 'Sector 62', city: 'Noida', state: 'Uttar Pradesh', landmark: 'Noida Electronic City & IT Hub', lat: 28.6279, lng: 77.3649},
+  {area: 'DLF Cyber City', city: 'Gurugram', state: 'Haryana', landmark: 'Cyber Hub & MG Road', lat: 28.495, lng: 77.0895},
+  {area: 'Koramangala', city: 'Bengaluru', state: 'Karnataka', landmark: 'Startup Hub & 80 Feet Road', lat: 12.9352, lng: 77.6245},
+  {area: 'Indiranagar', city: 'Bengaluru', state: 'Karnataka', landmark: '100 Feet Road & Metro', lat: 12.9784, lng: 77.6408},
+  {area: 'Whitefield', city: 'Bengaluru', state: 'Karnataka', landmark: 'ITPL & Tech Corridor', lat: 12.9698, lng: 77.75},
+  {area: 'HSR Layout', city: 'Bengaluru', state: 'Karnataka', landmark: '27th Main & Outer Ring Road', lat: 12.9121, lng: 77.6446},
+  {area: 'Madhapur / HITEC City', city: 'Hyderabad', state: 'Telangana', landmark: 'Cyber Towers & Mindspace', lat: 17.4483, lng: 78.3915},
+  {area: 'Gachibowli', city: 'Hyderabad', state: 'Telangana', landmark: 'Financial District & IT Hub', lat: 17.4401, lng: 78.3489},
+  {area: 'T Nagar', city: 'Chennai', state: 'Tamil Nadu', landmark: 'Central Shopping & Transit Hub', lat: 13.0418, lng: 80.2341},
+  {area: 'OMR / Sholinganallur', city: 'Chennai', state: 'Tamil Nadu', landmark: 'IT Corridor & Tech Parks', lat: 12.901, lng: 80.2279},
+  {area: 'Salt Lake Sector V', city: 'Kolkata', state: 'West Bengal', landmark: 'Kolkata IT & Tech Hub', lat: 22.5735, lng: 88.4331},
+  {area: 'New Town', city: 'Kolkata', state: 'West Bengal', landmark: 'Eco Park & Biswa Bangla Gate', lat: 22.5922, lng: 88.4847},
+  {area: 'SG Highway', city: 'Ahmedabad', state: 'Gujarat', landmark: 'Prahlad Nagar & Corporate Hub', lat: 23.0225, lng: 72.5078},
+  {area: 'Vesu', city: 'Surat', state: 'Gujarat', landmark: 'VIP Road & University Corridor', lat: 21.1418, lng: 72.7709},
+  {area: 'Malviya Nagar', city: 'Jaipur', state: 'Rajasthan', landmark: 'WTP & JLN Marg', lat: 26.8549, lng: 75.8243},
+  {area: 'Gomti Nagar', city: 'Lucknow', state: 'Uttar Pradesh', landmark: 'Vibhuti Khand & Janeshwar Park', lat: 26.85, lng: 80.9965},
+  {area: 'Boring Road', city: 'Patna', state: 'Bihar', landmark: 'Coaching & Central Patna Hub', lat: 25.6155, lng: 85.1157},
+  {area: 'Kankarbagh', city: 'Patna', state: 'Bihar', landmark: 'Central Residential & Transit Hub', lat: 25.6001, lng: 85.1583},
+  {area: 'Vijay Nagar', city: 'Indore', state: 'Madhya Pradesh', landmark: 'AB Road & IT Park Indore', lat: 22.7533, lng: 75.8937},
+  {area: 'MP Nagar', city: 'Bhopal', state: 'Madhya Pradesh', landmark: 'Central Commercial & Student Hub', lat: 23.2313, lng: 77.4326},
+  {area: 'Sector 17 / 34', city: 'Chandigarh', state: 'Chandigarh', landmark: 'Central Plaza & Coaching Hub', lat: 30.7398, lng: 76.7827},
+  {area: 'Dharampeth', city: 'Nagpur', state: 'Maharashtra', landmark: 'Central Nagpur & Metro Corridor', lat: 21.1404, lng: 79.0604},
+  {area: 'Kakkanad', city: 'Kochi', state: 'Kerala', landmark: 'Infopark & SmartCity Kochi', lat: 10.0159, lng: 76.3419},
+  {area: 'Patia', city: 'Bhubaneswar', state: 'Odisha', landmark: 'KIIT & Infocity Tech Hub', lat: 20.3533, lng: 85.8266},
+  {area: 'GS Road / Dispur', city: 'Guwahati', state: 'Assam', landmark: 'Commercial & Transit Spine', lat: 26.1445, lng: 91.7898},
+  {area: 'Lalpur', city: 'Ranchi', state: 'Jharkhand', landmark: 'Central Student & Transit Hub', lat: 23.3728, lng: 85.3347},
+  {area: 'Rajpur Road', city: 'Dehradun', state: 'Uttarakhand', landmark: 'Pacific Mall & Clock Tower Corridor', lat: 30.3568, lng: 78.0672},
+  {area: 'Hinjewadi Phase 2', city: 'Pune', state: 'Maharashtra', landmark: 'Rajiv Gandhi Infotech Park', lat: 18.5913, lng: 73.7195},
+  {area: 'Kothrud', city: 'Pune', state: 'Maharashtra', landmark: 'Karve Road & Vanaz Metro', lat: 18.5074, lng: 73.8077},
+  {area: 'Koregaon Park', city: 'Pune', state: 'Maharashtra', landmark: 'North Main Road & Central Pune', lat: 18.5362, lng: 73.8939},
+  {area: 'Viman Nagar', city: 'Pune', state: 'Maharashtra', landmark: 'Giga Space & Pune Airport', lat: 18.5679, lng: 73.9143},
+  {area: 'Kharadi', city: 'Pune', state: 'Maharashtra', landmark: 'EON IT Park & WTC', lat: 18.5515, lng: 73.9412},
+  {area: 'Chakan MIDC', city: 'Pune', state: 'Maharashtra', landmark: 'Chakan Industrial Belt', lat: 18.7606, lng: 73.8636},
+];
+
+export const PUNE_AREAS: PuneAreaMeta[] = [
+  {name: 'Hinjewadi Phase 1', techPark: 'Rajiv Gandhi Infotech Park Phase 1', lat: 18.5912, lng: 73.7389, avgRent: 9000},
+  {name: 'Hinjewadi Phase 2', techPark: 'Rajiv Gandhi Infotech Park Phase 2', lat: 18.5913, lng: 73.7195, avgRent: 9200},
+  {name: 'Hinjewadi Phase 3', techPark: 'Rajiv Gandhi Infotech Park Phase 3', lat: 18.5793, lng: 73.6887, avgRent: 8800},
+  {name: 'Wakad', techPark: 'Hinjewadi Gateway & Bhumkar Chowk', lat: 18.5987, lng: 73.7655, avgRent: 8400},
+  {name: 'Baner', techPark: 'Balewadi High Street & IT Hub', lat: 18.559, lng: 73.7868, avgRent: 12000},
+  {name: 'Balewadi', techPark: 'Balewadi Stadium & High Street', lat: 18.5764, lng: 73.7798, avgRent: 11200},
+  {name: 'Aundh', techPark: 'Westend & University Circle', lat: 18.5602, lng: 73.8076, avgRent: 11500},
+  {name: 'Pashan', techPark: 'NCL & Sus Road Corridor', lat: 18.5415, lng: 73.7925, avgRent: 9500},
+  {name: 'Sus', techPark: 'Sus Gaon & Pashan-Baner Link', lat: 18.5495, lng: 73.7512, avgRent: 8500},
+  {name: 'Mahalunge', techPark: 'Mahalunge-Balewadi Corridor', lat: 18.5724, lng: 73.7568, avgRent: 8800},
+  {name: 'Bavdhan', techPark: 'Chandni Chowk & Mumbai-Pune Bypass', lat: 18.5135, lng: 73.7782, avgRent: 9800},
+  {name: 'Kothrud', techPark: 'Karve Road & Vanaz Metro Corridor', lat: 18.5074, lng: 73.8077, avgRent: 9500},
+  {name: 'Karve Nagar', techPark: 'Cummins College & Karve Road', lat: 18.4912, lng: 73.8214, avgRent: 8500},
+  {name: 'Warje', techPark: 'Warje Malwadi & Highway Corridor', lat: 18.4865, lng: 73.7968, avgRent: 7800},
+  {name: 'Deccan Gymkhana', techPark: 'FC Road & Metro Central Pune', lat: 18.5167, lng: 73.8415, avgRent: 11500},
+  {name: 'Shivajinagar', techPark: 'Pune Central & Metro Interchange', lat: 18.5308, lng: 73.8475, avgRent: 11000},
+  {name: 'Camp / MG Road', techPark: 'Pune Station & MG Road Central', lat: 18.5142, lng: 73.8794, avgRent: 11000},
+  {name: 'Koregaon Park', techPark: 'North Main Road & Bund Garden', lat: 18.5362, lng: 73.8939, avgRent: 14500},
+  {name: 'Kalyani Nagar', techPark: 'Cerebrum IT Park & Metro Station', lat: 18.5463, lng: 73.9033, avgRent: 13000},
+  {name: 'Viman Nagar', techPark: 'WeWork & Giga Space IT Park', lat: 18.5679, lng: 73.9143, avgRent: 9800},
+  {name: 'Kharadi', techPark: 'EON IT Park & WTC', lat: 18.5515, lng: 73.9412, avgRent: 10500},
+  {name: 'Chandan Nagar', techPark: 'Nagar Road & Kharadi Bypass', lat: 18.5612, lng: 73.9301, avgRent: 7800},
+  {name: 'Wagholi', techPark: 'Kesnand Road & Nagar Highway', lat: 18.5808, lng: 73.9787, avgRent: 6800},
+  {name: 'Hadapsar', techPark: 'SP Infocity & Solapur Highway', lat: 18.5089, lng: 73.9259, avgRent: 8200},
+  {name: 'Magarpatta', techPark: 'Cybercity Magarpatta', lat: 18.5158, lng: 73.9272, avgRent: 10200},
+  {name: 'Mundhwa', techPark: 'Koregaon Park Annexe & Magarpatta Link', lat: 18.5326, lng: 73.9331, avgRent: 9000},
+  {name: 'Kondhwa', techPark: 'NIBM & Kondhwa Khurd', lat: 18.4695, lng: 73.8888, avgRent: 7800},
+  {name: 'Undri', techPark: 'Corinthians & Pisoli Corridor', lat: 18.4547, lng: 73.9138, avgRent: 7500},
+  {name: 'Wanowrie', techPark: 'Salunkhe Vihar & Fatima Nagar', lat: 18.4945, lng: 73.9022, avgRent: 9000},
+  {name: 'Swargate', techPark: 'Swargate Metro & Bus Terminal', lat: 18.5018, lng: 73.8636, avgRent: 8800},
+  {name: 'Katraj', techPark: 'Bharati Vidyapeeth & Satara Road', lat: 18.4529, lng: 73.8652, avgRent: 6800},
+  {name: 'Bibwewadi', techPark: 'VIT College & Market Yard', lat: 18.4775, lng: 73.8658, avgRent: 8000},
+  {name: 'Dhankawadi', techPark: 'PICT College & Satara Road', lat: 18.4648, lng: 73.8548, avgRent: 7000},
+  {name: 'Sinhagad Road', techPark: 'Vadgaon Budruk & Anand Nagar', lat: 18.4712, lng: 73.8224, avgRent: 7800},
+  {name: 'Narhe', techPark: 'JSPM & Mumbai-Bangalore Bypass', lat: 18.4488, lng: 73.8235, avgRent: 6200},
+  {name: 'Ambegaon', techPark: 'Dmart Ambegaon & Katraj Bypass', lat: 18.4455, lng: 73.8421, avgRent: 6500},
+  {name: 'Pimple Saudagar', techPark: 'Kunal Icon Road & Kokane Chowk', lat: 18.5985, lng: 73.7975, avgRent: 10000},
+  {name: 'Pimple Nilakh', techPark: 'Vishal Nagar & Rakshak Chowk', lat: 18.5835, lng: 73.7885, avgRent: 9500},
+  {name: 'Pimpri', techPark: 'Pimpri Metro & Finolex Chowk', lat: 18.6298, lng: 73.7997, avgRent: 8000},
+  {name: 'Chinchwad', techPark: 'PCMC Hub & Elpro City Square', lat: 18.6298, lng: 73.7841, avgRent: 8200},
+  {name: 'Akurdi', techPark: 'DY Patil Campus & Railway Station', lat: 18.6492, lng: 73.7652, avgRent: 7500},
+  {name: 'Nigdi', techPark: 'Bhakti Shakti & Pradhikaran', lat: 18.6517, lng: 73.7685, avgRent: 7800},
+  {name: 'Ravet', techPark: 'SB Patil & Expressway Junction', lat: 18.6462, lng: 73.7425, avgRent: 7800},
+  {name: 'Punawale', techPark: 'Kate Wasti & Expressway Corridor', lat: 18.6265, lng: 73.7405, avgRent: 7500},
+  {name: 'Tathawade', techPark: 'JSPM & Indira College Corridor', lat: 18.6235, lng: 73.7515, avgRent: 7600},
+  {name: 'Bhosari', techPark: 'Bhosari MIDC & Nashik Phata', lat: 18.6269, lng: 73.8475, avgRent: 6500},
+  {name: 'Moshi', techPark: 'Pune-Nashik Highway & Spine Road', lat: 18.6788, lng: 73.8456, avgRent: 6200},
+  {name: 'Chakan MIDC', techPark: 'Chakan Industrial Belt Pune', lat: 18.7606, lng: 73.8636, avgRent: 5800},
+  {name: 'Bambholi / Vasuli Phata', techPark: 'Chakan-Talegaon MIDC Road Pune', lat: 18.7425, lng: 73.7985, avgRent: 5500},
+  {name: 'Talegaon Dabhade', techPark: 'Talegaon MIDC & Station Road', lat: 18.7353, lng: 73.6758, avgRent: 6000},
+  {name: 'Alandi', techPark: 'MIT AOE & Alandi Road Pune', lat: 18.6775, lng: 73.8965, avgRent: 5500},
+  {name: 'Lohegaon', techPark: 'Pune Airport & DY Patil Knowledge City', lat: 18.5965, lng: 73.9245, avgRent: 7200},
+  {name: 'Lonavala', techPark: 'Pune-Mumbai Expressway Hill Corridor', lat: 18.7557, lng: 73.4091, avgRent: 10500},
+  {name: 'Shirur', techPark: 'Ranjangaon MIDC & Nagar Highway', lat: 18.8235, lng: 74.3745, avgRent: 5200},
+  {name: 'Baramati', techPark: 'Baramati MIDC & Vidyanagari Pune', lat: 18.1516, lng: 74.5764, avgRent: 5500},
+  {name: 'Saswad', techPark: 'Purandar & Saswad Road Pune', lat: 18.3422, lng: 74.0312, avgRent: 5200},
+];
+
+export const ALL_AMENITIES = [
+  'WiFi',
+  'AC',
+  'Furnished',
+  'Tiffin/Mess',
+  'Power Backup',
+  '24x7 Water',
+  'Parking',
+  'Washing Machine',
+  'Work Desk',
+  'No Brokerage',
+];
+
+export const PUNE_CENTER = {lat: 18.5525, lng: 73.8567};
+
+export function getDistanceKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return Math.round(R * c * 10) / 10;
+}
+
+export const INITIAL_PUNE_ROOMS: RoomListing[] = [
+  {
+    id: 'pune_room_hinjewadi_01',
+    ownerId: 'partner_deshmukh_01',
+    ownerName: 'Rajesh Deshmukh',
+    ownerPhone: '+91 98230 11201',
+    title: 'Private WFH Studio Room near Infosys Phase 2',
+    area: 'Hinjewadi Phase 2',
+    nearbyTechPark: 'Rajiv Gandhi Infotech Park',
+    address: 'Plot 14, Blue Ridge Township Road, Hinjewadi Phase 2, Pune 411057',
+    lat: 18.5918,
+    lng: 73.7395,
+    roomType: 'Single Private',
+    monthlyRent: 9200,
+    deposit: 15000,
+    availableFrom: '2026-12-01',
+    genderPreference: 'Any',
+    amenities: ['WiFi', 'AC', 'Furnished', 'Work Desk', 'Power Backup', '24x7 Water', 'No Brokerage'],
+    photoUrls: [
+      '/src/assets/images/room_hinjewadi_studio_1795965794846.jpg',
+      '/src/assets/images/hero_pune_apartment_1795965794189.jpg',
+    ],
+    description:
+      'Quiet, well-ventilated private room 600m from Infosys & Wipro Phase 2 gates. Includes dedicated ergonomic study desk, 150 Mbps fiber WiFi, inverter backup, and optional home-style Maharashtrian tiffin.',
+    verified: true,
+    verificationDocRef: 'MAHA-PUNE-IND2-88412',
+    status: 'available',
+    ratingAvg: 4.8,
+    ratingCount: 14,
+  },
+  {
+    id: 'pune_room_kharadi_02',
+    ownerId: 'partner_kulkarni_02',
+    ownerName: 'Sneha Kulkarni',
+    ownerPhone: '+91 98230 11202',
+    title: 'Bright 1RK Studio Walking Distance to EON IT Park',
+    area: 'Kharadi',
+    nearbyTechPark: 'EON IT Park & WTC',
+    address: 'Lane 4, Forest County Road, Kharadi, Pune 411014',
+    lat: 18.5524,
+    lng: 73.9431,
+    roomType: '1RK Studio',
+    monthlyRent: 10800,
+    deposit: 20000,
+    availableFrom: '2026-12-01',
+    genderPreference: 'Any',
+    amenities: ['WiFi', 'Furnished', 'Washing Machine', 'Parking', '24x7 Water', 'No Brokerage'],
+    photoUrls: [
+      '/src/assets/images/room_kharadi_1rk_1795965795311.jpg',
+      '/src/assets/images/hero_pune_apartment_1795965794189.jpg',
+    ],
+    description:
+      'Independent 1RK studio with modular kitchen counter, balcony, fridge, and washing machine. 8-minute walk to EON IT Park & World Trade Center. Ideal for solo professionals.',
+    verified: true,
+    verificationDocRef: 'MSEB-KRD-99301',
+    status: 'available',
+    ratingAvg: 4.9,
+    ratingCount: 19,
+  },
+  {
+    id: 'pune_room_viman_03',
+    ownerId: 'partner_joshi_03',
+    ownerName: 'Vikram Joshi',
+    ownerPhone: '+91 98230 11203',
+    title: 'Budget Twin-Sharing Room near Giga Space & Metro',
+    area: 'Viman Nagar',
+    nearbyTechPark: 'WeWork & Giga Space IT Park',
+    address: 'Clover Park Road, Viman Nagar, Pune 411014',
+    lat: 18.5671,
+    lng: 73.9135,
+    roomType: 'Twin Sharing',
+    monthlyRent: 6800,
+    deposit: 10000,
+    availableFrom: '2026-12-02',
+    genderPreference: 'Male',
+    amenities: ['WiFi', 'Furnished', 'Tiffin/Mess', 'Work Desk', '24x7 Water', 'No Brokerage'],
+    photoUrls: [
+      '/src/assets/images/room_viman_shared_1795965796728.jpg',
+    ],
+    description:
+      'Clean, pocket-friendly twin sharing room tailored for freshers and IT associates. Separate wooden wardrobes, study desks, RO drinking water, and daily housekeeping included.',
+    verified: true,
+    verificationDocRef: 'PMC-VN-44210',
+    status: 'available',
+    ratingAvg: 4.6,
+    ratingCount: 11,
+  },
+  {
+    id: 'pune_room_baner_04',
+    ownerId: 'partner_patil_04',
+    ownerName: 'Anjali Patil',
+    ownerPhone: '+91 98230 11204',
+    title: 'Sunlit Executive Studio on Balewadi High Street',
+    area: 'Baner',
+    nearbyTechPark: 'Balewadi High Street & IT Hub',
+    address: 'Pancard Club Road, Baner, Pune 411045',
+    lat: 18.5608,
+    lng: 73.7849,
+    roomType: '1RK Studio',
+    monthlyRent: 13500,
+    deposit: 25000,
+    availableFrom: '2026-12-05',
+    genderPreference: 'Any',
+    amenities: ['WiFi', 'AC', 'Furnished', 'Work Desk', 'Power Backup', 'Parking', 'Washing Machine'],
+    photoUrls: [
+      '/src/assets/images/hero_pune_apartment_1795965794189.jpg',
+      '/src/assets/images/room_hinjewadi_studio_1795965794846.jpg',
+    ],
+    description:
+      'Premium sunlit studio apartment with private balcony overlooking green cover. Quick 12-min access to both Baner startups and Hinjewadi Phase 1.',
+    verified: true,
+    verificationDocRef: 'MAHA-BNR-77129',
+    status: 'available',
+    ratingAvg: 4.9,
+    ratingCount: 23,
+  },
+  {
+    id: 'pune_room_kothrud_05',
+    ownerId: 'partner_gokhale_05',
+    ownerName: 'Madhuri Gokhale',
+    ownerPhone: '+91 98230 11205',
+    title: 'Calm 1BHK Flat 400m from Vanaz Metro Station',
+    area: 'Kothrud',
+    nearbyTechPark: 'Karve Road & Metro Corridor',
+    address: 'Paud Road, Rambaug Colony, Kothrud, Pune 411038',
+    lat: 18.5082,
+    lng: 73.8091,
+    roomType: '1BHK Flat',
+    monthlyRent: 14500,
+    deposit: 30000,
+    availableFrom: '2026-12-01',
+    genderPreference: 'Female',
+    amenities: ['WiFi', 'Furnished', '24x7 Water', 'Parking', 'Washing Machine', 'No Brokerage'],
+    photoUrls: [
+      '/src/assets/images/room_kothrud_1bhk_1795965796396.jpg',
+    ],
+    description:
+      'Peaceful gated society 1BHK with direct Pune Metro Aqua Line access to Shivajinagar & Deccan. Safe neighborhood with 24x7 security and covered two-wheeler parking.',
+    verified: true,
+    verificationDocRef: 'PMC-KTH-33902',
+    status: 'available',
+    ratingAvg: 4.7,
+    ratingCount: 9,
+  },
+  {
+    id: 'pune_room_wakad_06',
+    ownerId: 'partner_shinde_06',
+    ownerName: 'Prashant Shinde',
+    ownerPhone: '+91 98230 11206',
+    title: 'Affordable Private Room at Bhumkar Chowk Wakad',
+    area: 'Wakad',
+    nearbyTechPark: 'Hinjewadi Gateway & Bhumkar Chowk',
+    address: 'Datta Mandir Road, Wakad, Pune 411057',
+    lat: 18.5995,
+    lng: 73.7634,
+    roomType: 'Single Private',
+    monthlyRent: 7900,
+    deposit: 12000,
+    availableFrom: '2026-12-01',
+    genderPreference: 'Any',
+    amenities: ['WiFi', 'Furnished', 'Tiffin/Mess', 'Power Backup', '24x7 Water', 'No Brokerage'],
+    photoUrls: [
+      '/src/assets/images/room_viman_shared_1795965796728.jpg',
+      '/src/assets/images/room_hinjewadi_studio_1795965794846.jpg',
+    ],
+    description:
+      'Best value private room just 8 minutes from Hinjewadi Phase 1 & Mumbai-Pune Highway. Bus & metro feeder stops right outside the society gate.',
+    verified: true,
+    verificationDocRef: 'PCMC-WKD-55104',
+    status: 'available',
+    ratingAvg: 4.5,
+    ratingCount: 16,
+  },
+];
