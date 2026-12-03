@@ -1,3 +1,4 @@
+import http from 'http';
 import express from 'express';
 import path from 'path';
 import {fileURLToPath} from 'url';
@@ -10,12 +11,17 @@ const app = createApiApp();
 
 async function startServer() {
   const port = Number(process.env.PORT) || 3000;
+  const httpServer = http.createServer(app);
 
   // Mount Vite dev middleware in development or serve production build in prod
   if (process.env.NODE_ENV !== 'production') {
     const {createServer: createViteServer} = await import('vite');
     const vite = await createViteServer({
-      server: {middlewareMode: true},
+      server: {
+        middlewareMode: true,
+        allowedHosts: true,
+        ws: {server: httpServer},
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -27,7 +33,7 @@ async function startServer() {
     });
   }
 
-  app.listen(port, '0.0.0.0', () => {
+  httpServer.listen(port, '0.0.0.0', () => {
     console.log(`NearRoom server listening on port ${port}`);
   });
 }

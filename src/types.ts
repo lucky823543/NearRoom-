@@ -32,7 +32,7 @@ export const FIELD_LIMITS = {
   MAINTENANCE_DESC_MAX: 1000,
   DOC_CONTENT_MAX: 8000,
   MAX_AMENITIES: 15,
-  MAX_PHOTOS: 8,
+  MAX_PHOTOS: 4,
 };
 
 export interface UserProfile {

@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   Image as ImageIcon,
+  LocateFixed,
   MapPin,
   Plus,
   Trash2,
@@ -10,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import {ALL_AMENITIES, INDIA_LOCATIONS} from '../data/puneRooms';
+import {PropertyLocationMap} from './PropertyGoogleMap';
 import {
   FIELD_LIMITS,
   GenderPreference,
@@ -40,8 +42,14 @@ export type RoomEditableFields = {
 
 interface EditRoomModalProps {
   room: RoomListing | null;
+  mapsQuotaExceeded?: boolean;
   onClose: () => void;
   onSave: (roomId: string, updates: RoomEditableFields) => Promise<void>;
+}
+
+function sanitizeNumericInput(raw: string, maxLen = 6): string {
+  const digits = raw.replace(/\D/g, '').slice(0, maxLen);
+  return digits.replace(/^0+(?=\d)/, '');
 }
 
 async function compressImageFileToDataUrl(file: File): Promise<string> {
@@ -71,13 +79,21 @@ async function compressImageFileToDataUrl(file: File): Promise<string> {
   });
 }
 
-export const EditRoomModal: React.FC<EditRoomModalProps> = ({room, onClose, onSave}) => {
+export const EditRoomModal: React.FC<EditRoomModalProps> = ({
+  room,
+  mapsQuotaExceeded = false,
+  onClose,
+  onSave,
+}) => {
   const [title, setTitle] = useState(room?.title || '');
   const [area, setArea] = useState(room?.area || '');
   const [nearbyTechPark, setNearbyTechPark] = useState(room?.nearbyTechPark || '');
   const [address, setAddress] = useState(room?.address || '');
   const [lat, setLat] = useState(room?.lat ?? 18.5204);
   const [lng, setLng] = useState(room?.lng ?? 73.8567);
+  const [showMapPin, setShowMapPin] = useState(false);
+  const [locatingGps, setLocatingGps] = useState(false);
+  const [gpsNotice, setGpsNotice] = useState('');
   const [roomType, setRoomType] = useState<RoomType>(room?.roomType || 'Single Private');
   const [monthlyRent, setMonthlyRent] = useState(String(room?.monthlyRent ?? 9500));
   const [deposit, setDeposit] = useState(String(room?.deposit ?? 18000));
@@ -95,6 +111,31 @@ export const EditRoomModal: React.FC<EditRoomModalProps> = ({room, onClose, onSa
   const [errorMsg, setErrorMsg] = useState('');
 
   if (!room) return null;
+
+  const handleUseCurrentGps = () => {
+    setGpsNotice('');
+    if (!('geolocation' in navigator)) {
+      setShowMapPin(true);
+      setGpsNotice('GPS unavailable in this browser. Pin directly on Google Map below.');
+      return;
+    }
+    setLocatingGps(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLat(Number(pos.coords.latitude.toFixed(6)));
+        setLng(Number(pos.coords.longitude.toFixed(6)));
+        setShowMapPin(true);
+        setGpsNotice('Updated pin to your live GPS coordinates.');
+        setLocatingGps(false);
+      },
+      () => {
+        setShowMapPin(true);
+        setGpsNotice('GPS permission unavailable. Tap or drag pin on Google Map below.');
+        setLocatingGps(false);
+      },
+      {enableHighAccuracy: true, timeout: 8000, maximumAge: 0}
+    );
+  };
 
   const toggleAmenity = (amenity: string) => {
     setAmenities((prev) => {
@@ -385,6 +426,56 @@ export const EditRoomModal: React.FC<EditRoomModalProps> = ({room, onClose, onSa
                 />
               </div>
             </div>
+
+            <div className="pt-1 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                  Pin: {lat.toFixed(5)}, {lng.toFixed(5)}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleUseCurrentGps}
+                    disabled={locatingGps}
+                    className="inline-flex items-center gap-1 rounded-lg bg-[#00897B] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#00796B] disabled:opacity-60"
+                  >
+                    <LocateFixed className="w-3 h-3" />
+                    {locatingGps ? 'Detecting...' : 'Use Live GPS'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowMapPin((p) => !p)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  >
+                    <MapPin className="w-3 h-3 text-[#00897B]" />
+                    {showMapPin ? 'Hide Map' : 'Pin on Google Map'}
+                  </button>
+                </div>
+              </div>
+
+              {gpsNotice && (
+                <p className="text-[11px] font-medium text-[#00897B] dark:text-teal-400">
+                  {gpsNotice}
+                </p>
+              )}
+
+              {showMapPin && (
+                <PropertyLocationMap
+                  lat={lat}
+                  lng={lng}
+                  title={title || room.title}
+                  address={address}
+                  interactivePin
+                  onPinChange={(coords) => {
+                    setLat(coords.lat);
+                    setLng(coords.lng);
+                    setGpsNotice(`Pinned to ${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`);
+                  }}
+                  mapsQuotaExceeded={mapsQuotaExceeded}
+                  heightClassName="h-52 sm:h-60"
+                />
+              )}
+            </div>
           </div>
 
           {/* Room Type & Pricing */}
@@ -435,12 +526,12 @@ export const EditRoomModal: React.FC<EditRoomModalProps> = ({room, onClose, onSa
                 Monthly Rent (₹)
               </label>
               <input
-                type="number"
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
                 required
-                min={1000}
-                max={200000}
                 value={monthlyRent}
-                onChange={(e) => setMonthlyRent(e.target.value)}
+                onChange={(e) => setMonthlyRent(sanitizeNumericInput(e.target.value))}
                 className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs font-mono tabular-nums text-[#1E293B] dark:text-slate-100"
               />
             </div>
@@ -449,12 +540,12 @@ export const EditRoomModal: React.FC<EditRoomModalProps> = ({room, onClose, onSa
                 Security Deposit (₹)
               </label>
               <input
-                type="number"
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
                 required
-                min={0}
-                max={500000}
                 value={deposit}
-                onChange={(e) => setDeposit(e.target.value)}
+                onChange={(e) => setDeposit(sanitizeNumericInput(e.target.value))}
                 className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs font-mono tabular-nums text-[#1E293B] dark:text-slate-100"
               />
             </div>

@@ -124,3 +124,16 @@ export async function savePaymentToSql(payment: RentPayment): Promise<void> {
     console.warn('Background payment sync skipped:', err);
   }
 }
+
+export async function deletePaymentFromSql(paymentId: string): Promise<void> {
+  const user = auth.currentUser;
+  if (!user || !paymentId) return;
+  try {
+    await fetch(`/api/payments/${encodeURIComponent(paymentId)}`, {
+      method: 'DELETE',
+      headers: await authHeaders(),
+    });
+  } catch (err) {
+    console.warn('Background payment delete skipped:', err);
+  }
+}

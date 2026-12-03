@@ -1,24 +1,29 @@
-import React, {useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   ArrowLeft,
   Bookmark,
   CheckCircle2,
+  LocateFixed,
   MapPin,
   MessageSquare,
+  Navigation,
   Phone,
   ShieldCheck,
   Star,
   Video,
+  X,
 } from 'lucide-react';
 import {getDistanceKm, PUNE_CENTER} from '../data/puneRooms';
 import {fetchGatewayConfig, processRazorpayPayment} from '../lib/paymentGateway';
 import {FIELD_LIMITS, PaymentMethod, Review, RoomListing, UserProfile} from '../types';
+import {buildGoogleMapsDirectionsUrl, PropertyLocationMap} from './PropertyGoogleMap';
 
 interface RoomDetailModalProps {
   room: RoomListing | null;
   allRooms?: RoomListing[];
   reviews: Review[];
   userCoords?: {lat: number; lng: number} | null;
+  mapsQuotaExceeded?: boolean;
   distanceKm?: number | null;
   savedRoomIds?: string[];
   isSaved: boolean;
@@ -47,6 +52,7 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
   allRooms = [],
   reviews,
   userCoords,
+  mapsQuotaExceeded = false,
   distanceKm,
   isSaved,
   userProfile,
@@ -72,6 +78,13 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
   const [reviewComment, setReviewComment] = useState('');
   const [submittingReview, setSubmittingReview] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState('');
+  const [liveLocationOpen, setLiveLocationOpen] = useState(false);
+  const [liveUserCoords, setLiveUserCoords] = useState<{lat: number; lng: number} | null>(
+    userCoords || null
+  );
+  const [locatingLive, setLocatingLive] = useState(false);
+  const [liveLocNotice, setLiveLocNotice] = useState('');
+  const liveSectionRef = useRef<HTMLDivElement | null>(null);
 
   React.useEffect(() => {
     setActivePhotoIdx(0);
@@ -79,10 +92,39 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
     setBookingStep('details');
     setManualPaymentRef('');
     setFeedbackMsg('');
+    setLiveLocationOpen(false);
+    setLiveLocNotice('');
     if (room && typeof window !== 'undefined') {
       window.scrollTo({top: 0, behavior: 'smooth'});
     }
   }, [room?.id]);
+
+  useEffect(() => {
+    if (!liveLocationOpen) return;
+    if (!('geolocation' in navigator)) {
+      setLiveLocNotice('Live browser GPS unavailable — showing property location on Google Maps.');
+      return;
+    }
+    setLocatingLive(true);
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        setLiveUserCoords({
+          lat: Number(pos.coords.latitude.toFixed(6)),
+          lng: Number(pos.coords.longitude.toFixed(6)),
+        });
+        setLocatingLive(false);
+        setLiveLocNotice('');
+      },
+      () => {
+        setLocatingLive(false);
+        setLiveLocNotice('Enable location access to see your live distance alongside the property.');
+      },
+      {enableHighAccuracy: true, timeout: 10000, maximumAge: 5000}
+    );
+    return () => {
+      navigator.geolocation.clearWatch(watchId);
+    };
+  }, [liveLocationOpen]);
 
   React.useEffect(() => {
     if (bookingStep !== 'checkout' || !userProfile) return;
@@ -330,6 +372,44 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
                 Preference: {room.genderPreference} · Available from {room.availableFrom}
               </p>
             </div>
+          </div>
+
+          {/* Property Live Location (Google Map) Section */}
+          <div
+            ref={liveSectionRef}
+            className="rounded-xl border border-teal-200 dark:border-teal-800/70 bg-white/95 dark:bg-slate-900/95 shadow-sm shadow-teal-950/5 p-5 space-y-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-[#00897B] dark:text-teal-400 shrink-0" />
+                <div>
+                  <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    Property Google Map &amp; Live Location
+                  </h2>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {room.address}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLiveLocationOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#00897B] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#00796B] transition-colors"
+              >
+                <LocateFixed className="w-3.5 h-3.5" />
+                Live Location
+              </button>
+            </div>
+
+            <PropertyLocationMap
+              lat={room.lat}
+              lng={room.lng}
+              title={room.title}
+              address={room.address}
+              userLiveCoords={liveUserCoords || userCoords || null}
+              mapsQuotaExceeded={mapsQuotaExceeded}
+              heightClassName="h-56 sm:h-64"
+            />
           </div>
 
           {/* Verified Landlord & Tenant Reviews */}
@@ -601,20 +681,31 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
                 </div>
               </form>
             ) : (
-              <button
-                type="button"
-                disabled={room.status !== 'available'}
-                onClick={() => {
-                  if (!userProfile) {
-                    onRequireAuth();
-                    return;
-                  }
-                  setBookingStep('checkout');
-                }}
-                className="w-full py-2.5 px-4 rounded-lg bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 disabled:opacity-50 transition-colors"
-              >
-                {room.status === 'available' ? 'Book Room & Generate Lease' : 'Currently Unavailable'}
-              </button>
+              <div className="space-y-2.5">
+                <button
+                  type="button"
+                  disabled={room.status !== 'available'}
+                  onClick={() => {
+                    if (!userProfile) {
+                      onRequireAuth();
+                      return;
+                    }
+                    setBookingStep('checkout');
+                  }}
+                  className="w-full py-2.5 px-4 rounded-lg bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 disabled:opacity-50 transition-colors"
+                >
+                  {room.status === 'available' ? 'Book Room & Generate Lease' : 'Currently Unavailable'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setLiveLocationOpen(true)}
+                  className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg border border-[#00897B] bg-teal-50/70 dark:bg-teal-950/40 text-[#00897B] dark:text-teal-300 text-sm font-semibold hover:bg-teal-100/80 dark:hover:bg-teal-950/60 transition-colors"
+                >
+                  <LocateFixed className="w-4 h-4" />
+                  Live Location on Google Map
+                </button>
+              </div>
             )}
 
             {feedbackMsg && (
@@ -727,6 +818,100 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
             ))}
           </div>
         </section>
+      )}
+      {/* Bottom Sticky-Style Quick Live Location Bar when Renter Opens a Room */}
+      <div className="rounded-xl border border-teal-200 dark:border-teal-800 bg-white/95 dark:bg-slate-900/95 shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+          <div className="min-w-0">
+            <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+              See Live Property Location — {room.area}
+            </p>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+              {room.address}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setLiveLocationOpen(true)}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#00897B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#00796B] shrink-0 transition-colors"
+        >
+          <Navigation className="w-3.5 h-3.5" />
+          Live Location
+        </button>
+      </div>
+
+      {/* Live Location Interactive Google Map Modal */}
+      {liveLocationOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+          onClick={() => setLiveLocationOpen(false)}
+        >
+          <div
+            className="w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-4 sm:px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 truncate">
+                    Live Location — {room.title}
+                  </h3>
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                  {room.address}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLiveLocationOpen(false)}
+                aria-label="Close live location map"
+                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-4 sm:p-5 space-y-3">
+              {locatingLive && (
+                <p className="text-xs font-medium text-[#00897B] dark:text-teal-400">
+                  Fetching your live GPS coordinates for real-time distance...
+                </p>
+              )}
+              {liveLocNotice && (
+                <p className="text-xs text-amber-700 dark:text-amber-300">{liveLocNotice}</p>
+              )}
+
+              <PropertyLocationMap
+                lat={room.lat}
+                lng={room.lng}
+                title={room.title}
+                address={room.address}
+                userLiveCoords={liveUserCoords}
+                mapsQuotaExceeded={mapsQuotaExceeded}
+                heightClassName="h-72 sm:h-80"
+                zoom={16}
+              />
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Green Pin: Property · Blue Dot: Your Live GPS
+                </p>
+                <a
+                  href={buildGoogleMapsDirectionsUrl(room.lat, room.lng, liveUserCoords)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#00897B] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#00796B] transition-colors"
+                >
+                  <Navigation className="w-3.5 h-3.5" />
+                  Start Live Google Maps Navigation
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

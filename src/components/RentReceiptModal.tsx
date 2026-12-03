@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {CheckCircle2, Download, Printer, ShieldCheck, X} from 'lucide-react';
+import {CheckCircle2, Download, Printer, ShieldCheck, Trash2, X} from 'lucide-react';
 import {Booking, RentPayment} from '../types';
 
 interface RentReceiptModalProps {
@@ -8,6 +8,7 @@ interface RentReceiptModalProps {
   roomAddress?: string;
   defaultTenantName?: string;
   onClose: () => void;
+  onDeleteReceipt?: (payment: RentPayment) => Promise<void>;
 }
 
 function formatPaidAt(paidAt: unknown): string {
@@ -86,10 +87,24 @@ export const RentReceiptModal: React.FC<RentReceiptModalProps> = ({
   roomAddress,
   defaultTenantName = 'Verified Tenant',
   onClose,
+  onDeleteReceipt,
 }) => {
   const [landlordPan, setLandlordPan] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   if (!payment) return null;
+
+  const handleConfirmDelete = async () => {
+    if (!onDeleteReceipt || deleting) return;
+    setDeleting(true);
+    try {
+      await onDeleteReceipt(payment);
+      onClose();
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const receiptNo = `NR-REC-${payment.transactionRef}`;
   const paidDate = formatPaidAt(payment.paidAt);
@@ -329,23 +344,59 @@ export const RentReceiptModal: React.FC<RentReceiptModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-end gap-2 shrink-0 print:hidden">
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            Print / Save PDF
-          </button>
-          <button
-            type="button"
-            onClick={handleDownloadHtmlReceipt}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#00897B] text-white text-xs font-semibold hover:bg-[#00796B]"
-          >
-            <Download className="w-3.5 h-3.5" />
-            Download HRA Receipt
-          </button>
+        <div className="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0 print:hidden">
+          <div>
+            {onDeleteReceipt && (
+              confirmDelete ? (
+                <div className="inline-flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={deleting}
+                    onClick={() => void handleConfirmDelete()}
+                    className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-red-600 text-white text-xs font-semibold hover:bg-red-700 disabled:opacity-50"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    {deleting ? 'Deleting...' : 'Confirm Delete'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={deleting}
+                    onClick={() => setConfirmDelete(false)}
+                    className="px-2.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-red-200 dark:border-red-900/60 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Delete Receipt
+                </button>
+              )
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2 ml-auto">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              Print / Save PDF
+            </button>
+            <button
+              type="button"
+              onClick={handleDownloadHtmlReceipt}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#00897B] text-white text-xs font-semibold hover:bg-[#00796B]"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Download HRA Receipt
+            </button>
+          </div>
         </div>
       </div>
     </div>

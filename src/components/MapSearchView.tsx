@@ -1,7 +1,8 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {Search, ShieldCheck, Video, X} from 'lucide-react';
+import {LayoutGrid, MapPin, Search, ShieldCheck, Video, X} from 'lucide-react';
 import {getDistanceKm, PUNE_CENTER} from '../data/puneRooms';
 import {RoomListing} from '../types';
+import {MultiRoomGoogleMap} from './PropertyGoogleMap';
 
 interface MapSearchViewProps {
   rooms: RoomListing[];
@@ -24,8 +25,10 @@ export const MapSearchView: React.FC<MapSearchViewProps> = ({
   userCoords,
   onSelectRoom,
   onExitOfflineMode,
+  mapsQuotaExceeded,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
+  const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const focusCoords = userCoords || PUNE_CENTER;
 
@@ -68,30 +71,59 @@ export const MapSearchView: React.FC<MapSearchViewProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Single Clean Full-Width Top Search Bar */}
-      <div className="relative w-full">
-        <Search className="w-4 h-4 text-[#00897B] dark:text-teal-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-        <input
-          ref={searchInputRef}
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search any city, area, address, or room in India..."
-          className="w-full rounded-xl border border-teal-900/15 dark:border-slate-700 bg-white/95 dark:bg-slate-900 pl-10 pr-10 py-2.5 text-sm text-[#1E293B] dark:text-slate-100 shadow-sm shadow-teal-950/5 focus:outline-2 focus:outline-[#00897B]"
-        />
-        {searchQuery && (
+      {/* Top Search Bar + Rooms / Google Map View Toggle */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 text-[#00897B] dark:text-teal-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            ref={searchInputRef}
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search any city, area, address, or room in India..."
+            className="w-full rounded-xl border border-teal-900/15 dark:border-slate-700 bg-white/95 dark:bg-slate-900 pl-10 pr-10 py-2.5 text-sm text-[#1E293B] dark:text-slate-100 shadow-sm shadow-teal-950/5 focus:outline-2 focus:outline-[#00897B]"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                searchInputRef.current?.focus();
+              }}
+              aria-label="Clear search"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+
+        <div className="inline-flex items-center rounded-xl border border-teal-900/15 dark:border-slate-700 bg-white/95 dark:bg-slate-900 p-1 shadow-sm self-end sm:self-auto shrink-0">
           <button
             type="button"
-            onClick={() => {
-              setSearchQuery('');
-              searchInputRef.current?.focus();
-            }}
-            aria-label="Clear search"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            onClick={() => setViewMode('grid')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              viewMode === 'grid'
+                ? 'bg-[#00897B] text-white'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
           >
-            <X className="w-4 h-4" />
+            <LayoutGrid className="w-3.5 h-3.5" />
+            Rooms
           </button>
-        )}
+          <button
+            type="button"
+            onClick={() => setViewMode('map')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+              viewMode === 'map'
+                ? 'bg-[#00897B] text-white'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }`}
+          >
+            <MapPin className="w-3.5 h-3.5" />
+            Google Map
+          </button>
+        </div>
       </div>
 
       {offlineModeView && (
@@ -109,7 +141,7 @@ export const MapSearchView: React.FC<MapSearchViewProps> = ({
         </div>
       )}
 
-      {/* 2-Column Room Picture Grid (Desktop 3-Col) */}
+      {/* 2-Column Room Picture Grid (Desktop 3-Col) OR Interactive Google Map */}
       {filteredRooms.length === 0 ? (
         <div className="rounded-xl border border-teal-900/10 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 shadow-sm p-8 text-center space-y-3">
           <p className="text-sm font-semibold text-[#1E293B] dark:text-slate-100">
@@ -137,6 +169,14 @@ export const MapSearchView: React.FC<MapSearchViewProps> = ({
             </button>
           )}
         </div>
+      ) : viewMode === 'map' ? (
+        <MultiRoomGoogleMap
+          rooms={filteredRooms}
+          center={focusCoords}
+          userCoords={userCoords}
+          mapsQuotaExceeded={mapsQuotaExceeded}
+          onSelectRoom={onSelectRoom}
+        />
       ) : (
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
           {filteredRooms.map((room) => (

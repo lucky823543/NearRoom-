@@ -469,7 +469,8 @@ service cloud.firestore {
         && incoming().tenantId == request.auth.uid
         && exists(/databases/$(database)/documents/bookings/$(incoming().bookingId))
         && incoming().paidAt == request.time;
-      allow update, delete: if isValidId(paymentId) && isAdmin();
+      allow update: if isValidId(paymentId) && isAdmin();
+      allow delete: if isValidId(paymentId) && isVerifiedUser() && (existing().tenantId == request.auth.uid || existing().ownerId == request.auth.uid || isAdmin());
     }
 
     // Verified Reviews & Ratings

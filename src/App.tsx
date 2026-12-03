@@ -36,6 +36,7 @@ import {
 } from './lib/firebase';
 import {loadOfflineVault, saveOfflineVault} from './lib/offlineVault';
 import {
+  deletePaymentFromSql,
   deleteRoomsFromSql,
   saveBookingToSql,
   savePaymentToSql,
@@ -1177,6 +1178,17 @@ function AppContent() {
     }
   };
 
+  const handleDeletePayment = async (paymentId: string) => {
+    if (!firebaseUser) return;
+    try {
+      await deleteDoc(doc(db, 'payments', paymentId));
+      void deletePaymentFromSql(paymentId);
+      showToast('Rent receipt deleted.');
+    } catch (err) {
+      handleFirestoreError(err, OperationType.DELETE, `payments/${paymentId}`);
+    }
+  };
+
   const handleRenewLease = async (booking: Booking) => {
     const newLeaseEnd = addMonthsIso(booking.leaseEndDate, 11);
     try {
@@ -1582,6 +1594,7 @@ function AppContent() {
             allRooms={rooms}
             reviews={reviews}
             userCoords={userCoords}
+            mapsQuotaExceeded={mapsQuotaExceeded}
             isSaved={savedRoomIds.includes(selectedRoom.id)}
             userProfile={userProfile}
             onClose={() => setSelectedRoom(null)}
@@ -1637,6 +1650,7 @@ function AppContent() {
             isOnline={isOnline}
             onRequireAuth={() => openAuthPage()}
             onPayMonthlyRent={handlePayMonthlyRent}
+            onDeletePayment={handleDeletePayment}
             onRenewLease={handleRenewLease}
             onCreateMaintenance={handleCreateMaintenance}
             onUploadDocument={handleUploadDocument}
@@ -1648,6 +1662,7 @@ function AppContent() {
             userProfile={userProfile}
             defaultPhone={privateInfo?.phone || ''}
             isAdmin={isAdmin}
+            mapsQuotaExceeded={mapsQuotaExceeded}
             wizardFocusNonce={ownerWizardNonce}
             rooms={rooms}
             bookings={bookings}

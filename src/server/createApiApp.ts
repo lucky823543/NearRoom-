@@ -4,7 +4,9 @@ import type {Express} from 'express';
 import {isSqlConfigured} from '../db/index.ts';
 import {getOrCreateUser} from '../db/users.ts';
 import {
+  deletePaymentInSql,
   deleteRoomsInSql,
+  getPaymentByIdFromSql,
   getRoomByIdFromSql,
   listRoomsFromSql,
   listUserBookingsFromSql,
@@ -164,7 +166,7 @@ export function createApiApp(): Express {
           ? b.amenities.filter((x: unknown): x is string => typeof x === 'string').slice(0, 15)
           : [],
         photoUrls: Array.isArray(b.photoUrls)
-          ? b.photoUrls.filter((x: unknown): x is string => typeof x === 'string').slice(0, 8)
+          ? b.photoUrls.filter((x: unknown): x is string => typeof x === 'string').slice(0, 4)
           : [],
         videoUrl: typeof b.videoUrl === 'string' ? b.videoUrl.trim().slice(0, 800000) : '',
         description:
@@ -252,7 +254,7 @@ export function createApiApp(): Express {
       if (Array.isArray(b.photoUrls) && b.photoUrls.length >= 1) {
         updates.photoUrls = b.photoUrls
           .filter((p: unknown): p is string => typeof p === 'string' && p.length > 0)
-          .slice(0, 8);
+          .slice(0, 4);
       }
       if (typeof b.videoUrl === 'string') {
         updates.videoUrl = b.videoUrl.trim().slice(0, 750000);
@@ -563,6 +565,39 @@ export function createApiApp(): Express {
       res.json({payment: saved});
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Failed to save payment';
+      res.status(500).json({error: message});
+    }
+  });
+
+  app.delete('/api/payments/:paymentId', requireAuth, async (req: AuthRequest, res) => {
+    if (!req.user) return res.status(401).json({error: 'Unauthorized'});
+    if (!isSqlConfigured()) {
+      return res.json({deleted: true, skipped: true});
+    }
+
+    const paymentId = req.params.paymentId;
+    if (!paymentId || paymentId.length > 120) {
+      return res.status(400).json({error: 'Invalid receipt ID'});
+    }
+
+    try {
+      const existing = await getPaymentByIdFromSql(paymentId);
+      if (!existing) {
+        return res.status(404).json({error: 'Receipt not found'});
+      }
+
+      if (
+        existing.tenantUid !== req.user.uid &&
+        existing.ownerUid !== req.user.uid &&
+        !isAdminUser(req.user)
+      ) {
+        return res.status(403).json({error: 'Forbidden'});
+      }
+
+      await deletePaymentInSql(paymentId);
+      res.json({deleted: true, id: paymentId});
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : 'Failed to delete receipt';
       res.status(500).json({error: message});
     }
   });

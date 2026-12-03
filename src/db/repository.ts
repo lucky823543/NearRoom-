@@ -268,3 +268,26 @@ export async function listUserPaymentsFromSql(uid: string) {
     throw new Error('Failed to load payments.', {cause: error});
   }
 }
+
+export async function getPaymentByIdFromSql(paymentId: string) {
+  try {
+    const result = await db
+      .select()
+      .from(rentPayments)
+      .where(eq(rentPayments.id, paymentId))
+      .limit(1);
+    return result[0] || null;
+  } catch (error) {
+    console.error('Failed to fetch payment by ID from PostgreSQL:', error);
+    throw new Error('Failed to load payment receipt.', {cause: error});
+  }
+}
+
+export async function deletePaymentInSql(paymentId: string) {
+  try {
+    await db.delete(rentPayments).where(eq(rentPayments.id, paymentId));
+  } catch (error) {
+    console.error('Failed to delete payment from PostgreSQL:', error);
+    throw new Error('Failed to delete payment receipt.', {cause: error});
+  }
+}

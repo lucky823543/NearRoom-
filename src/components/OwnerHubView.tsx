@@ -14,6 +14,8 @@ import {
   Gauge,
   Home,
   Lightbulb,
+  LocateFixed,
+  MapPin,
   MessageSquare,
   Minus,
   MoreVertical,
@@ -32,6 +34,7 @@ import {
 } from 'lucide-react';
 import {ALL_AMENITIES, INDIA_CENTER, INDIA_LOCATIONS, PUNE_AREAS} from '../data/puneRooms';
 import {EditRoomModal, RoomEditableFields} from './EditRoomModal';
+import {PropertyLocationMap} from './PropertyGoogleMap';
 import {
   Booking,
   FIELD_LIMITS,
@@ -48,6 +51,7 @@ interface OwnerHubViewProps {
   userProfile: UserProfile | null;
   defaultPhone?: string;
   isAdmin: boolean;
+  mapsQuotaExceeded?: boolean;
   wizardFocusNonce?: number;
   rooms: RoomListing[];
   bookings: Booking[];
@@ -84,6 +88,11 @@ type WizardStep =
   | 'images'
   | 'mediaPricing';
 type PropertyCategory = 'Hotel' | 'Home';
+
+function sanitizeNumericInput(raw: string, maxLen = 7): string {
+  const digits = raw.replace(/\D/g, '').slice(0, maxLen);
+  return digits.replace(/^0+(?=\d)/, '');
+}
 
 const GUEST_FAVOURITE_FACILITIES = [
   {label: 'Breakfast', Icon: Coffee},
@@ -151,6 +160,7 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
   userProfile,
   defaultPhone = '',
   isAdmin,
+  mapsQuotaExceeded = false,
   wizardFocusNonce = 0,
   rooms,
   bookings,
@@ -202,8 +212,10 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
   // Media & Pricing Fields
   const [listingStatus, setListingStatus] = useState<'available' | 'maintenance'>('available');
   const [roomType, setRoomType] = useState<RoomType>('Single Private');
-  const [monthlyRent, setMonthlyRent] = useState(9500);
-  const [deposit, setDeposit] = useState(18000);
+  const [monthlyRentInput, setMonthlyRentInput] = useState('9500');
+  const [depositInput, setDepositInput] = useState('18000');
+  const monthlyRent = monthlyRentInput === '' ? 0 : Number(monthlyRentInput);
+  const deposit = depositInput === '' ? 0 : Number(depositInput);
   const [availableFrom, setAvailableFrom] = useState('2026-12-01');
   const [genderPreference, setGenderPreference] = useState<GenderPreference>('Any');
   const [amenities, setAmenities] = useState<string[]>([]);
@@ -228,6 +240,8 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
   const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
   const [deletingRoomId, setDeletingRoomId] = useState<string | null>(null);
   const [deletingAll, setDeletingAll] = useState(false);
+  const [showAddressMap, setShowAddressMap] = useState(false);
+  const [gpsStatusMsg, setGpsStatusMsg] = useState('');
 
   const myListings = useMemo(() => {
     if (!userProfile) return [];
@@ -342,6 +356,8 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
     setFloorCount(1);
     setRoomCount('1');
     setListingStatus('available');
+    setMonthlyRentInput('9500');
+    setDepositInput('18000');
     setAmenities([]);
     setPhotoUrls([]);
     setSamplesOpen(false);
@@ -369,6 +385,7 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
   const handleSelectAtLocationOption = (choice: 'yes' | 'no') => {
     setAtPropertyNow(choice);
     setPostFeedback('');
+    setGpsStatusMsg('');
     if (choice === 'yes' && 'geolocation' in navigator) {
       setDetectingLoc(true);
       navigator.geolocation.getCurrentPosition(
@@ -380,7 +397,11 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
             longitude >= -180 &&
             longitude <= 180
           ) {
-            setCustomCoords({lat: latitude, lng: longitude});
+            setCustomCoords({
+              lat: Number(latitude.toFixed(6)),
+              lng: Number(longitude.toFixed(6)),
+            });
+            setShowAddressMap(true);
           } else {
             setCustomCoords(null);
           }
@@ -389,9 +410,42 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
         () => {
           setDetectingLoc(false);
         },
-        {timeout: 6000}
+        {enableHighAccuracy: true, timeout: 8000, maximumAge: 0}
       );
     }
+  };
+
+  const handleCaptureLiveAddressPin = () => {
+    setGpsStatusMsg('');
+    if (!('geolocation' in navigator)) {
+      setGpsStatusMsg('GPS location is not supported in this browser. Pin directly on Google Map below.');
+      setShowAddressMap(true);
+      return;
+    }
+    setDetectingLoc(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const {latitude, longitude} = pos.coords;
+        if (latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180) {
+          setCustomCoords({
+            lat: Number(latitude.toFixed(6)),
+            lng: Number(longitude.toFixed(6)),
+          });
+          setShowAddressMap(true);
+          setGpsStatusMsg('Live GPS location pinned! Renters can now view exact live location.');
+        } else {
+          setGpsStatusMsg('Could not verify coordinates. Please pin on Google Map below.');
+          setShowAddressMap(true);
+        }
+        setDetectingLoc(false);
+      },
+      () => {
+        setDetectingLoc(false);
+        setShowAddressMap(true);
+        setGpsStatusMsg('Location permission denied or timed out. Tap on Google Map below to drop pin.');
+      },
+      {enableHighAccuracy: true, timeout: 8000, maximumAge: 0}
+    );
   };
 
   const handleStepNext = () => {
@@ -439,15 +493,15 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
       return;
     }
     if (step === 'images') {
-      if (photoUrls.length < 6) {
-        setPostFeedback('Please upload at least 6 property images to continue.');
+      if (photoUrls.length < 3) {
+        setPostFeedback('Please upload 3 to 4 property images to continue.');
         return;
       }
-      if (!Number.isFinite(monthlyRent) || monthlyRent < 1000 || monthlyRent > 200000) {
+      if (!monthlyRentInput.trim() || !Number.isFinite(monthlyRent) || monthlyRent < 1000 || monthlyRent > 200000) {
         setPostFeedback('Please enter a valid monthly rent between ₹1,000 and ₹2,00,000.');
         return;
       }
-      if (!Number.isFinite(deposit) || deposit < 0 || deposit > 500000) {
+      if (depositInput.trim() === '' || !Number.isFinite(deposit) || deposit < 0 || deposit > 500000) {
         setPostFeedback('Please enter a valid deposit amount between ₹0 and ₹5,00,000.');
         return;
       }
@@ -532,6 +586,16 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
       setPosting(false);
       return;
     }
+    if (!monthlyRentInput.trim() || !Number.isFinite(monthlyRent) || monthlyRent < 1000 || monthlyRent > 200000) {
+      setPostFeedback('Monthly rent must be between ₹1,000 and ₹2,00,000.');
+      setPosting(false);
+      return;
+    }
+    if (depositInput.trim() === '' || !Number.isFinite(deposit) || deposit < 0 || deposit > 500000) {
+      setPostFeedback('Security deposit must be between ₹0 and ₹5,00,000.');
+      setPosting(false);
+      return;
+    }
 
     const composedAddress = [
       flatSuite.trim(),
@@ -561,8 +625,12 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
       customCoords?.lat ?? matchedIndiaLoc?.lat ?? matchedPuneArea?.lat ?? INDIA_CENTER.lat;
     const baseLng =
       customCoords?.lng ?? matchedIndiaLoc?.lng ?? matchedPuneArea?.lng ?? INDIA_CENTER.lng;
-    const clampedLat = Math.min(89.9, Math.max(-89.9, baseLat + (Math.random() - 0.5) * 0.008));
-    const clampedLng = Math.min(179.9, Math.max(-179.9, baseLng + (Math.random() - 0.5) * 0.008));
+    const clampedLat = customCoords
+      ? Math.min(89.9, Math.max(-89.9, baseLat))
+      : Math.min(89.9, Math.max(-89.9, baseLat + (Math.random() - 0.5) * 0.008));
+    const clampedLng = customCoords
+      ? Math.min(179.9, Math.max(-179.9, baseLng))
+      : Math.min(179.9, Math.max(-179.9, baseLng + (Math.random() - 0.5) * 0.008));
 
     const cleanVideoUrl = videoUrl.trim();
     if (cleanVideoUrl.length > 750000) {
@@ -761,7 +829,7 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
                   NearRoom Owner Listing Guide
                 </p>
                 <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Complete the quick NearRoom steps: Property Type, Location, Address, Floors/Rooms &amp; Contact, Facilities, at least 6 Property Images, then Rent Pricing &amp; Video Tour.
+                  Complete the quick NearRoom steps: Property Type, Location, Address, Floors/Rooms &amp; Contact, Facilities, 3–4 Property Images, then Rent Pricing &amp; Video Tour.
                 </p>
               </div>
               <button
@@ -1149,6 +1217,86 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
                       />
                     </div>
                   </div>
+
+                  {/* Live Google Map Location Option inside Detailed Address */}
+                  <div className="rounded-xl border border-teal-200 dark:border-teal-800/70 bg-teal-50/50 dark:bg-teal-950/30 p-3.5 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <MapPin className="w-4 h-4 text-[#00897B] dark:text-teal-400 shrink-0" />
+                        <div>
+                          <p className="text-xs font-bold text-[#1E293B] dark:text-slate-100">
+                            Live Location on Google Map
+                          </p>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                            {customCoords
+                              ? `Exact pin attached (${customCoords.lat.toFixed(4)}, ${customCoords.lng.toFixed(4)})`
+                              : 'Pin exact property location so renters can navigate live'}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={handleCaptureLiveAddressPin}
+                          disabled={detectingLoc}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-[#00897B] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#00796B] disabled:opacity-60 transition-colors"
+                        >
+                          <LocateFixed className="w-3.5 h-3.5" />
+                          {detectingLoc ? 'Detecting GPS...' : 'Use Live GPS'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setShowAddressMap((prev) => !prev)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-[#1E293B] dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                        >
+                          <MapPin className="w-3.5 h-3.5 text-[#00897B]" />
+                          {showAddressMap ? 'Hide Map' : 'Pin on Google Map'}
+                        </button>
+                      </div>
+                    </div>
+
+                    {gpsStatusMsg && (
+                      <p className="text-[11px] font-medium text-[#00897B] dark:text-teal-300">
+                        {gpsStatusMsg}
+                      </p>
+                    )}
+
+                    {(showAddressMap || Boolean(customCoords)) && (() => {
+                      const areaNeedle = (streetArea.trim() || city.trim()).toLowerCase();
+                      const matchedLoc = INDIA_LOCATIONS.find(
+                        (loc) =>
+                          (areaNeedle &&
+                            (loc.area.toLowerCase().includes(areaNeedle) ||
+                              areaNeedle.includes(loc.area.toLowerCase()))) ||
+                          (city.trim() && loc.city.toLowerCase().includes(city.trim().toLowerCase()))
+                      );
+                      const matchedPune = PUNE_AREAS.find(
+                        (a) => areaNeedle && a.name.toLowerCase().includes(areaNeedle)
+                      );
+                      const mapLat =
+                        customCoords?.lat ?? matchedLoc?.lat ?? matchedPune?.lat ?? INDIA_CENTER.lat;
+                      const mapLng =
+                        customCoords?.lng ?? matchedLoc?.lng ?? matchedPune?.lng ?? INDIA_CENTER.lng;
+                      return (
+                        <PropertyLocationMap
+                          lat={mapLat}
+                          lng={mapLng}
+                          title={title.trim() || 'Your Property'}
+                          address={[streetArea, city, stateName].filter(Boolean).join(', ')}
+                          interactivePin
+                          onPinChange={(coords) => {
+                            setCustomCoords(coords);
+                            setGpsStatusMsg(
+                              `Exact Google Map pin saved (${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)})`
+                            );
+                          }}
+                          mapsQuotaExceeded={mapsQuotaExceeded}
+                          heightClassName="h-56 sm:h-64"
+                          zoom={customCoords || matchedLoc || matchedPune ? 15 : 5}
+                        />
+                      );
+                    })()}
+                  </div>
                 </div>
               </div>
             )}
@@ -1212,11 +1360,12 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
                       </p>
                     </div>
                     <input
-                      type="number"
-                      min={1}
-                      max={500}
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
                       value={roomCount}
-                      onChange={(e) => setRoomCount(e.target.value)}
+                      onChange={(e) => setRoomCount(sanitizeNumericInput(e.target.value, 3))}
+                      placeholder="1"
                       className="w-28 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-center font-mono tabular-nums text-sm font-semibold text-[#1E293B] dark:text-slate-100 focus:border-[#00897B] focus:outline-none"
                     />
                   </div>
@@ -1348,7 +1497,7 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
                     Add Property Images
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                    Upload atleast 6 images
+                    Upload 3 to 4 property images
                   </p>
                 </div>
 
@@ -1357,20 +1506,20 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
                     <div className="h-2 flex-1 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
                       <div
                         className="h-full rounded-full bg-[#00897B] transition-all duration-300"
-                        style={{width: `${Math.min(100, Math.round((photoUrls.length / 6) * 100))}%`}}
+                        style={{width: `${Math.min(100, Math.round((photoUrls.length / 3) * 100))}%`}}
                       />
                     </div>
                     <span className="text-xs font-semibold font-mono tabular-nums text-slate-700 dark:text-slate-300">
-                      {Math.min(100, Math.round((photoUrls.length / 6) * 100))}%
+                      {Math.min(100, Math.round((photoUrls.length / 3) * 100))}%
                     </span>
                   </div>
                   <p className="text-sm font-medium text-[#1E293B] dark:text-slate-200">
-                    {photoUrls.length} out of 6 images uploaded
+                    {photoUrls.length} of 3–4 images uploaded (minimum 3 required)
                   </p>
                 </div>
 
                 <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-                  We recommend uploading 1 facade, 1 reception and 2 room images with 2 washroom images
+                  We recommend uploading 1 facade/exterior, 1–2 room images, and 1 clean washroom image
                 </p>
 
                 <div className="space-y-1">
@@ -1454,12 +1603,12 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
                         Monthly Rent (₹)
                       </label>
                       <input
-                        type="number"
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
                         required
-                        min={1000}
-                        max={200000}
-                        value={monthlyRent}
-                        onChange={(e) => setMonthlyRent(Number(e.target.value))}
+                        value={monthlyRentInput}
+                        onChange={(e) => setMonthlyRentInput(sanitizeNumericInput(e.target.value, 6))}
                         placeholder="e.g. 8500"
                         className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm font-mono tabular-nums text-[#1E293B] dark:text-slate-100 focus:outline-2 focus:outline-[#00897B]"
                       />
@@ -1469,12 +1618,12 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
                         Security Deposit (₹)
                       </label>
                       <input
-                        type="number"
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
                         required
-                        min={0}
-                        max={500000}
-                        value={deposit}
-                        onChange={(e) => setDeposit(Number(e.target.value))}
+                        value={depositInput}
+                        onChange={(e) => setDepositInput(sanitizeNumericInput(e.target.value, 6))}
                         placeholder="e.g. 15000"
                         className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm font-mono tabular-nums text-[#1E293B] dark:text-slate-100 focus:outline-2 focus:outline-[#00897B]"
                       />
@@ -1488,7 +1637,7 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
                       <button
                         key={amt}
                         type="button"
-                        onClick={() => setMonthlyRent(amt)}
+                        onClick={() => setMonthlyRentInput(String(amt))}
                         className={`px-2.5 py-1 rounded-lg border text-[11px] font-mono font-semibold transition-colors ${
                           monthlyRent === amt
                             ? 'border-[#00897B] bg-[#00897B] text-white'
@@ -1509,7 +1658,7 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
                         Photo Tips for Higher Bookings
                       </p>
                       <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-                        Click bright daytime photos in landscape view: 1 exterior facade, 1 reception/lobby, 2 furnished bedrooms, and 2 clean washrooms.
+                        Click 3–4 bright daytime photos in landscape view: 1 exterior facade, 1–2 furnished bedrooms, and 1 clean washroom.
                       </p>
                     </div>
                     <button
@@ -1543,7 +1692,7 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
                             NearRoom Sample Property Photos
                           </h3>
                           <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                            Recommended shots: Facade, Reception, 2 Rooms &amp; 2 Washrooms
+                            Recommended shots: Facade, Reception, Room &amp; Washroom (3–4 photos)
                           </p>
                         </div>
                         <button
@@ -1556,7 +1705,7 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
                       </div>
 
                       <div className="p-4 grid grid-cols-2 gap-3 max-h-[60vh] overflow-y-auto">
-                        {SAMPLE_GALLERY_PHOTOS.map((src, idx) => (
+                        {SAMPLE_GALLERY_PHOTOS.slice(0, 4).map((src, idx) => (
                           <div
                             key={`${idx}-${src}`}
                             className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950"
@@ -1577,13 +1726,13 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
                         <button
                           type="button"
                           onClick={() => {
-                            setPhotoUrls(SAMPLE_GALLERY_PHOTOS.slice(0, 6));
+                            setPhotoUrls(SAMPLE_GALLERY_PHOTOS.slice(0, 4));
                             setSamplesOpen(false);
                             setPostFeedback('');
                           }}
                           className="px-3 py-2 rounded-xl border border-[#00897B] text-xs font-semibold text-[#00897B] dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/30"
                         >
-                          Use 6 Sample Photos
+                          Use 4 Sample Photos
                         </button>
                         <button
                           type="button"
@@ -1706,12 +1855,13 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
                         Monthly Rent (₹)
                       </label>
                       <input
-                        type="number"
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
                         required
-                        min={1000}
-                        max={200000}
-                        value={monthlyRent}
-                        onChange={(e) => setMonthlyRent(Number(e.target.value))}
+                        value={monthlyRentInput}
+                        onChange={(e) => setMonthlyRentInput(sanitizeNumericInput(e.target.value, 6))}
+                        placeholder="e.g. 8500"
                         className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-mono tabular-nums text-[#1E293B] dark:text-slate-100"
                       />
                     </div>
@@ -1720,12 +1870,13 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
                         Deposit (₹)
                       </label>
                       <input
-                        type="number"
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
                         required
-                        min={0}
-                        max={500000}
-                        value={deposit}
-                        onChange={(e) => setDeposit(Number(e.target.value))}
+                        value={depositInput}
+                        onChange={(e) => setDepositInput(sanitizeNumericInput(e.target.value, 6))}
+                        placeholder="e.g. 15000"
                         className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm font-mono tabular-nums text-[#1E293B] dark:text-slate-100"
                       />
                     </div>
@@ -1751,7 +1902,7 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
                       <button
                         key={amt}
                         type="button"
-                        onClick={() => setMonthlyRent(amt)}
+                        onClick={() => setMonthlyRentInput(String(amt))}
                         className={`px-2.5 py-1 rounded-lg border text-[11px] font-mono font-semibold transition-colors ${
                           monthlyRent === amt
                             ? 'border-[#00897B] bg-[#00897B] text-white'
@@ -1913,7 +2064,7 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
                     (step === 'atLocation' && !atPropertyNow) ||
                     (step === 'addressForm' && !canProceedAddress) ||
                     (step === 'propertyInfo' && !canProceedPropertyInfo) ||
-                    (step === 'images' && photoUrls.length < 6)
+                    (step === 'images' && photoUrls.length < 3)
                   }
                   className="py-2.5 px-4 rounded-xl bg-[#00897B] text-white text-sm font-semibold hover:bg-[#00796B] disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 transition-colors"
                 >
@@ -2179,12 +2330,12 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
                             Monthly Rent (₹)
                           </label>
                           <input
-                            type="number"
+                            type="text"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
                             required
-                            min={1000}
-                            max={200000}
                             value={draftRent}
-                            onChange={(e) => setDraftRent(e.target.value)}
+                            onChange={(e) => setDraftRent(sanitizeNumericInput(e.target.value, 6))}
                             className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-mono tabular-nums text-[#1E293B] dark:text-slate-100 focus:border-[#00897B] focus:outline-none"
                           />
                         </div>
@@ -2193,12 +2344,12 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
                             Deposit (₹)
                           </label>
                           <input
-                            type="number"
+                            type="text"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
                             required
-                            min={0}
-                            max={500000}
                             value={draftDeposit}
-                            onChange={(e) => setDraftDeposit(e.target.value)}
+                            onChange={(e) => setDraftDeposit(sanitizeNumericInput(e.target.value, 6))}
                             className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-mono tabular-nums text-[#1E293B] dark:text-slate-100 focus:border-[#00897B] focus:outline-none"
                           />
                         </div>
@@ -2402,6 +2553,7 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
         <EditRoomModal
           key={editingFullRoom.id}
           room={editingFullRoom}
+          mapsQuotaExceeded={mapsQuotaExceeded}
           onClose={() => setEditingFullRoom(null)}
           onSave={async (roomId, updates) => {
             await onUpdateRoom(roomId, updates);
