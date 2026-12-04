@@ -1,5 +1,6 @@
 import React from 'react';
 import {CalendarCheck, Home, MessageSquare, Search} from 'lucide-react';
+import {useLanguage} from '../i18n/LanguageContext';
 
 export type RenterBottomTab = 'home' | 'booking' | 'search' | 'chat';
 
@@ -20,6 +21,7 @@ export const RenterBottomNav: React.FC<RenterBottomNavProps> = ({
   onSelectSearch,
   onSelectChat,
 }) => {
+  const {t} = useLanguage();
   const items: {
     id: RenterBottomTab;
     label: string;
@@ -27,12 +29,12 @@ export const RenterBottomNav: React.FC<RenterBottomNavProps> = ({
     onClick: () => void;
     badgeCount?: number;
   }[] = [
-    {id: 'home', label: 'Home', icon: Home, onClick: onSelectHome},
-    {id: 'booking', label: 'Booking', icon: CalendarCheck, onClick: onSelectBooking},
-    {id: 'search', label: 'Search', icon: Search, onClick: onSelectSearch},
+    {id: 'home', label: t('bottomHome'), icon: Home, onClick: onSelectHome},
+    {id: 'booking', label: t('bottomBooking'), icon: CalendarCheck, onClick: onSelectBooking},
+    {id: 'search', label: t('bottomSearch'), icon: Search, onClick: onSelectSearch},
     {
       id: 'chat',
-      label: 'Chat',
+      label: t('bottomChat'),
       icon: MessageSquare,
       onClick: onSelectChat,
       badgeCount: unreadChatsCount,

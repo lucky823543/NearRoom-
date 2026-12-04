@@ -15,7 +15,7 @@ export const users = pgTable('users', {
   id: serial('id').primaryKey(),
   uid: text('uid').notNull().unique(),
   email: text('email').notNull(),
-  displayName: text('display_name').notNull().default('NearRoom User'),
+  displayName: text('display_name').notNull().default('Kamrago User'),
   accountType: text('account_type').notNull().default('tenant'),
   workplaceOrArea: text('workplace_or_area').notNull().default('India'),
   phone: text('phone').notNull().default(''),

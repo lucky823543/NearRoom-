@@ -185,7 +185,7 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
     }
   }, [wizardFocusNonce]);
 
-  // NearRoom Multi-Step Onboarding Wizard State
+  // Kamrago Multi-Step Onboarding Wizard State
   const [step, setStep] = useState<WizardStep>('type');
   const [propertyCategory, setPropertyCategory] = useState<PropertyCategory | null>(null);
   const [atPropertyNow, setAtPropertyNow] = useState<'yes' | 'no' | null>(null);
@@ -305,10 +305,10 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
         <div className="rounded-xl border border-teal-900/10 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 p-10 text-center space-y-3 shadow-sm">
           <Building2 className="w-8 h-8 text-[#00897B] dark:text-teal-400 mx-auto" />
           <h2 className="text-lg font-semibold text-[#1E293B] dark:text-slate-100">
-            NearRoom Owner &amp; Property Hub
+            Kamrago Owner &amp; Property Hub
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-            Sign in to list your property on NearRoom with photos, videos, room count, and direct renter enquiries.
+            Sign in to list your property on Kamrago with photos, videos, room count, and direct renter enquiries.
           </p>
           <button
             type="button"
@@ -686,7 +686,7 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
         publishedForRent
           ? isAdmin
             ? 'Room put on rent across India with Verified Badge!'
-            : 'Room put on rent on NearRoom! Renters across India can book & contact you now.'
+            : 'Room put on rent on Kamrago! Renters across India can book & contact you now.'
           : 'Property saved in My Listings. You can put it on rent anytime.'
       );
       setSubTab('listings');
@@ -715,10 +715,10 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
         </button>
       </div>
 
-      {/* TAB 1: NearRoom Multi-Step Property Listing Flow */}
+      {/* TAB 1: Kamrago Multi-Step Property Listing Flow */}
       {subTab === 'post' && (
         <div className="max-w-xl mx-auto rounded-2xl border border-teal-900/15 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-lg shadow-teal-950/5 overflow-hidden flex flex-col">
-          {/* Top Branded Header Bar (Close, NearRoom Logo, Help, Menu) */}
+          {/* Top Branded Header Bar (Close, Kamrago Logo, Help, Menu) */}
           <div className="relative px-4 sm:px-5 h-14 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-3">
               <button
@@ -732,14 +732,13 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
 
               <div className="inline-flex items-center gap-2">
                 <img
-                  src="/assets/aistudio/1795967660568_6349e5a6.png"
-                  alt="NearRoom"
-                  referrerPolicy="no-referrer"
-                  className="w-7 h-7 rounded-md object-contain"
+                  src="/src/assets/images/kamrago_shield_pro_1796408874501.jpg"
+                  alt="KamraGo"
+                  className="w-8 h-8 rounded-lg object-cover shrink-0"
                 />
                 <span className="font-display text-lg font-extrabold tracking-tight">
-                  <span className="text-[#00897B] dark:text-teal-400">Near</span>
-                  <span className="text-[#1E293B] dark:text-slate-100">Room</span>
+                  <span className="text-[#1E293B] dark:text-slate-100">Kamra</span>
+                  <span className="text-[#00897B] dark:text-teal-400">Go</span>
                 </span>
               </div>
             </div>
@@ -826,10 +825,10 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
             <div className="mx-5 mt-4 rounded-xl border border-teal-200 dark:border-teal-800 bg-teal-50/80 dark:bg-teal-950/40 p-3.5 text-xs text-[#1E293B] dark:text-slate-200 flex items-start justify-between gap-3">
               <div className="space-y-1">
                 <p className="font-semibold text-[#00897B] dark:text-teal-300">
-                  NearRoom Owner Listing Guide
+                  Kamrago Owner Listing Guide
                 </p>
                 <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Complete the quick NearRoom steps: Property Type, Location, Address, Floors/Rooms &amp; Contact, Facilities, 3–4 Property Images, then Rent Pricing &amp; Video Tour.
+                  Complete the quick Kamrago steps: Property Type, Location, Address, Floors/Rooms &amp; Contact, Facilities, 3–4 Property Images, then Rent Pricing &amp; Video Tour.
                 </p>
               </div>
               <button
@@ -933,7 +932,7 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
                       Yes! I am at my property right now.
                     </p>
                     <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-                      Please allow NearRoom to access your current location on the popup
+                      Please allow Kamrago to access your current location on the popup
                     </p>
                     {atPropertyNow === 'yes' && (
                       <p className="text-xs font-medium text-[#00897B] dark:text-teal-400 pt-1">
@@ -986,14 +985,14 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
                 <div className="space-y-1.5">
                   <div className="relative pt-2">
                     <label
-                      htmlFor="nearroom-address-search"
+                      htmlFor="kamrago-address-search"
                       className="absolute left-3 top-0 z-10 bg-white dark:bg-slate-900 px-1.5 text-xs font-medium text-[#1E293B] dark:text-slate-300"
                     >
                       Search city, locality, or street across India
                     </label>
                     <div className="relative">
                       <input
-                        id="nearroom-address-search"
+                        id="kamrago-address-search"
                         type="text"
                         value={addressSearchQuery}
                         onChange={(e) => setAddressSearchQuery(e.target.value)}
@@ -1536,7 +1535,7 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
                     </button>
                   </div>
                   <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                    Uploaded images can be deleted later through NearRoom app
+                    Uploaded images can be deleted later through Kamrago app
                   </p>
                 </div>
 
@@ -1689,7 +1688,7 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
                       <div className="px-4 py-3.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
                         <div>
                           <h3 className="text-sm font-bold text-[#1E293B] dark:text-slate-100">
-                            NearRoom Sample Property Photos
+                            Kamrago Sample Property Photos
                           </h3>
                           <p className="text-[11px] text-slate-500 dark:text-slate-400">
                             Recommended shots: Facade, Reception, Room &amp; Washroom (3–4 photos)
@@ -1751,7 +1750,7 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
             {/* STEP 7: Put Room on Rent, Pricing & Video */}
             {step === 'mediaPricing' && (
               <form
-                id="nearroom-publish-form"
+                id="kamrago-publish-form"
                 onSubmit={(e) => void handlePublishProperty(e)}
                 className="space-y-4"
               >
@@ -2045,7 +2044,7 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
               {step === 'mediaPricing' ? (
                 <button
                   type="submit"
-                  form="nearroom-publish-form"
+                  form="kamrago-publish-form"
                   disabled={posting}
                   className="py-2.5 px-4 rounded-xl bg-[#00897B] text-white text-sm font-semibold hover:bg-[#00796B] disabled:opacity-40 transition-colors"
                 >
@@ -2179,7 +2178,7 @@ export const OwnerHubView: React.FC<OwnerHubViewProps> = ({
                               </span>
                             ) : (
                               <span className="text-[#EA580C] dark:text-orange-400 font-medium shrink-0">
-                                Live on NearRoom
+                                Live on Kamrago
                               </span>
                             )}
                           </div>

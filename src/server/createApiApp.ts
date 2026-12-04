@@ -46,7 +46,7 @@ export function createApiApp(): Express {
     const displayName =
       typeof body.displayName === 'string' && body.displayName.trim()
         ? body.displayName.trim().slice(0, 100)
-        : req.user.name || 'NearRoom User';
+        : req.user.name || 'Kamrago User';
     const accountType = body.accountType === 'owner' ? 'owner' : 'tenant';
     const workplaceOrArea =
       typeof body.workplaceOrArea === 'string'
@@ -131,7 +131,7 @@ export function createApiApp(): Express {
         displayName:
           typeof b.ownerName === 'string' && b.ownerName.trim()
             ? b.ownerName.trim().slice(0, 100)
-            : req.user.name || 'NearRoom User',
+            : req.user.name || 'Kamrago User',
       });
 
       const existing = await getRoomByIdFromSql(id);
@@ -145,7 +145,7 @@ export function createApiApp(): Express {
         ownerName:
           typeof b.ownerName === 'string' && b.ownerName.trim()
             ? b.ownerName.trim().slice(0, 100)
-            : req.user.name || 'NearRoom User',
+            : req.user.name || 'Kamrago User',
         ownerPhone: typeof b.ownerPhone === 'string' ? b.ownerPhone.trim().slice(0, 20) : '',
         title,
         area,

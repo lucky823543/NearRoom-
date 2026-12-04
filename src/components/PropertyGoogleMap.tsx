@@ -343,7 +343,7 @@ export const MultiRoomGoogleMap: React.FC<MultiRoomGoogleMapProps> = ({
           </APIProvider>
         ) : (
           <iframe
-            title="NearRoom Live Google Map"
+            title="Kamrago Live Google Map"
             src={`https://maps.google.com/maps?q=${activeLat.toFixed(6)},${activeLng.toFixed(6)}&z=14&output=embed`}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"

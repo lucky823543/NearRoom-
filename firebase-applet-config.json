@@ -3,6 +3,7 @@
   "appId": "1:1035323177979:web:9fd7b81ab6f9ed641da95e",
   "apiKey": "AIzaSyCmrNtdGdt95TRCGuab08vwcaNN_3NpNwU",
   "authDomain": "ultra-bond-vkpm1.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-9bca167d-b2ab-4d95-ba8d-902e318e678f",
   "storageBucket": "ultra-bond-vkpm1.firebasestorage.app",
   "messagingSenderId": "1035323177979",
   "measurementId": "",

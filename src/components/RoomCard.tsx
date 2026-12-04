@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import {Bookmark, Building2, MessageSquare, ShieldCheck, Star} from 'lucide-react';
 import {RoomListing} from '../types';
+import {useLanguage} from '../i18n/LanguageContext';
 
 interface RoomCardProps {
   room: RoomListing;
@@ -19,6 +20,7 @@ export const RoomCard: React.FC<RoomCardProps> = ({
   onSelectRoom,
   onStartChat,
 }) => {
+  const {t} = useLanguage();
   const [imgFailed, setImgFailed] = useState(false);
   const coverImage = room.photoUrls[0];
 
@@ -66,11 +68,11 @@ export const RoomCard: React.FC<RoomCardProps> = ({
             <span className="text-lg font-semibold">
               ₹{room.monthlyRent.toLocaleString('en-IN')}
             </span>
-            <span className="text-xs text-slate-200">/mo</span>
+            <span className="text-xs text-slate-200">{t('perMonth')}</span>
           </div>
           {room.status !== 'available' && (
             <span className="text-xs font-medium text-amber-200">
-              {room.status === 'booked' ? 'Booked' : 'Maintenance'}
+              {room.status === 'booked' ? t('booked') : t('maintenance')}
             </span>
           )}
         </div>
@@ -85,7 +87,7 @@ export const RoomCard: React.FC<RoomCardProps> = ({
             {room.verified && (
               <span className="inline-flex items-center gap-1 font-medium text-teal-700 dark:text-teal-400 shrink-0">
                 <ShieldCheck className="w-3.5 h-3.5" />
-                Verified
+                {t('verified')}
               </span>
             )}
           </div>
@@ -98,8 +100,8 @@ export const RoomCard: React.FC<RoomCardProps> = ({
           </h3>
 
           <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 truncate">
-            Near {room.nearbyTechPark}
-            {typeof distanceKm === 'number' ? ` · ${distanceKm} km from you` : ''}
+            {t('near')} {room.nearbyTechPark}
+            {typeof distanceKm === 'number' ? ` · ${distanceKm} ${t('kmFromYou')}` : ''}
           </p>
 
           <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 truncate">
@@ -125,14 +127,14 @@ export const RoomCard: React.FC<RoomCardProps> = ({
               className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
             >
               <MessageSquare className="w-3.5 h-3.5" />
-              Chat
+              {t('bottomChat')}
             </button>
             <button
               type="button"
               onClick={() => onSelectRoom(room)}
               className="rounded-lg bg-slate-900 dark:bg-teal-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 dark:hover:bg-teal-500 transition-colors whitespace-nowrap"
             >
-              Details
+              {t('details')}
             </button>
           </div>
         </div>

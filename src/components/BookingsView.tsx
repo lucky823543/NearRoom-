@@ -12,6 +12,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import {fetchGatewayConfig, processRazorpayPayment} from '../lib/paymentGateway';
+import {useLanguage} from '../i18n/LanguageContext';
 import {RentReceiptModal} from './RentReceiptModal';
 import {
   Booking,
@@ -75,6 +76,7 @@ export const BookingsView: React.FC<BookingsViewProps> = ({
   onCreateMaintenance,
   onUploadDocument,
 }) => {
+  const {t} = useLanguage();
   const [subTab, setSubTab] = useState<'leases' | 'maintenance' | 'vault' | 'history'>('leases');
   const [payingBooking, setPayingBooking] = useState<Booking | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('UPI');
@@ -162,7 +164,7 @@ export const BookingsView: React.FC<BookingsViewProps> = ({
           onClick={onRequireAuth}
           className="px-4 py-2 text-xs font-semibold rounded-lg bg-teal-600 text-white hover:bg-teal-700"
         >
-          Sign In to Continue
+          {t('signIn')}
         </button>
       </div>
     );
@@ -294,10 +296,10 @@ export const BookingsView: React.FC<BookingsViewProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
           {[
-            {id: 'leases', label: `Active Leases (${activeBookings.length})`},
-            {id: 'maintenance', label: `Maintenance (${maintenanceRequests.length})`},
-            {id: 'vault', label: `Lease & Legal Vault (${documents.length})`},
-            {id: 'history', label: 'Rental History Search'},
+            {id: 'leases', label: `${t('activeLeases')} (${activeBookings.length})`},
+            {id: 'maintenance', label: `${t('maintenance')} (${maintenanceRequests.length})`},
+            {id: 'vault', label: `${t('leaseLegalVault')} (${documents.length})`},
+            {id: 'history', label: t('rentalHistorySearch')},
           ].map((tab) => (
             <button
               key={tab.id}
@@ -365,19 +367,19 @@ export const BookingsView: React.FC<BookingsViewProps> = ({
 
                     <div className="grid grid-cols-3 gap-3 border-y border-slate-100 dark:border-slate-800 py-3 text-xs">
                       <div>
-                        <p className="text-slate-500 dark:text-slate-400">Monthly Rent</p>
+                        <p className="text-slate-500 dark:text-slate-400">{t('monthlyRent')}</p>
                         <p className="font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100 mt-0.5">
                           ₹{booking.monthlyRent.toLocaleString('en-IN')}
                         </p>
                       </div>
                       <div>
-                        <p className="text-slate-500 dark:text-slate-400">Next Due</p>
+                        <p className="text-slate-500 dark:text-slate-400">{t('nextDue')}</p>
                         <p className="font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100 mt-0.5">
                           {booking.nextRentDueDate}
                         </p>
                       </div>
                       <div>
-                        <p className="text-slate-500 dark:text-slate-400">Lease Ends</p>
+                        <p className="text-slate-500 dark:text-slate-400">{t('leaseEnds')}</p>
                         <p className="font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100 mt-0.5">
                           {booking.leaseEndDate}
                         </p>
@@ -409,7 +411,7 @@ export const BookingsView: React.FC<BookingsViewProps> = ({
                         disabled={!isOnline}
                         className="px-4 py-2 text-xs font-semibold rounded-lg bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-50"
                       >
-                        Pay Monthly Rent
+                        {t('payMonthlyRent')}
                       </button>
                       {(() => {
                         const latestPay = payments.find((p) => p.bookingId === booking.id);
@@ -479,7 +481,7 @@ export const BookingsView: React.FC<BookingsViewProps> = ({
                         }}
                         className="px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
                       >
-                        Request Maintenance
+                        {t('requestMaintenance')}
                       </button>
                     </div>
                   </div>

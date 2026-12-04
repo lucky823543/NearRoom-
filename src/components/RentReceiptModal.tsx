@@ -151,7 +151,7 @@ export const RentReceiptModal: React.FC<RentReceiptModalProps> = ({
     <div class="head">
       <div>
         <div class="brand">RENT RECEIPT (HRA — Sec 10(13A))</div>
-        <div class="sub">Issued via NearRoom Verified Rent Ledger</div>
+        <div class="sub">Issued via Kamrago Verified Rent Ledger</div>
       </div>
       <div class="meta">
         <div><strong>Receipt No:</strong> ${escapeHtml(receiptNo)}</div>
@@ -194,7 +194,7 @@ export const RentReceiptModal: React.FC<RentReceiptModalProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `NearRoom_HRA_Receipt_${payment.transactionRef}.html`;
+    a.download = `Kamrago_HRA_Receipt_${payment.transactionRef}.html`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -236,7 +236,7 @@ export const RentReceiptModal: React.FC<RentReceiptModalProps> = ({
                   Rent Receipt · Sec 10(13A) HRA
                 </p>
                 <p className="text-base font-bold text-[#1E293B] dark:text-slate-100 mt-0.5">
-                  NearRoom Verified Payment
+                  Kamrago Verified Payment
                 </p>
               </div>
               <div className="text-left sm:text-right text-xs font-mono tabular-nums text-slate-600 dark:text-slate-300 space-y-0.5">

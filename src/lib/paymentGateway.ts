@@ -142,7 +142,7 @@ export async function processRazorpayPayment(params: {
       key: orderData.keyId!,
       amount: orderData.amount || Math.round(params.amountInr) * 100,
       currency: orderData.currency || 'INR',
-      name: 'NearRoom',
+      name: 'Kamrago',
       description: params.description.slice(0, 140),
       order_id: orderData.orderId!,
       prefill: {

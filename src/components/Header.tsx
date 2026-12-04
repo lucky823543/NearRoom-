@@ -15,6 +15,8 @@ import {
   X,
 } from 'lucide-react';
 import {UserProfile} from '../types';
+import {useLanguage} from '../i18n/LanguageContext';
+import {LANGUAGES, SupportedLanguage} from '../i18n/translations';
 import {HelpGuides} from './HelpGuides';
 
 export type ActiveTab = 'map' | 'messages' | 'bookings' | 'owner' | 'auth';
@@ -30,32 +32,6 @@ interface HeaderProps {
   onOpenSavedRooms: () => void;
 }
 
-const LANGUAGES = [
-  'English',
-  'हिन्दी (Hindi)',
-  'मराठी (Marathi)',
-  'বাংলা (Bengali)',
-  'తెలుగు (Telugu)',
-  'தமிழ் (Tamil)',
-  'ગુજરાતી (Gujarati)',
-  'ಕನ್ನಡ (Kannada)',
-  'മലയാളം (Malayalam)',
-  'ਪੰਜਾਬੀ (Punjabi)',
-  'ଓଡ଼ିଆ (Odia)',
-  'অসমীয়া (Assamese)',
-  'اردو (Urdu)',
-  'मैथिली (Maithili)',
-  'संस्कृतम् (Sanskrit)',
-  'कोंकणी (Konkani)',
-  'नेपाली (Nepali)',
-  'डोगरी (Dogri)',
-  'मणिपुरी (Manipuri / Meitei)',
-  'बड़ो (Bodo)',
-  'संताली (Santali)',
-  'कश्मीरी (Kashmiri)',
-  'सिंधी (Sindhi)',
-] as const;
-
 export const Header: React.FC<HeaderProps> = ({
   activeTab,
   setActiveTab,
@@ -65,19 +41,16 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenListProperty,
   onOpenSavedRooms,
 }) => {
+  const {language: selectedLang, setLanguage: setSelectedLang, t, langMeta} = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeModal, setActiveModal] = useState<DrawerModal>(null);
-  const [selectedLang, setSelectedLang] = useState<string>(() => {
-    if (typeof window === 'undefined') return 'English';
-    return window.localStorage.getItem('nearroom_lang') || 'English';
-  });
   const [langSearch, setLangSearch] = useState('');
   const [copiedInvite, setCopiedInvite] = useState(false);
 
   const navItems: {id: ActiveTab; label: string}[] = [
-    {id: 'map', label: 'Rooms'},
-    {id: 'messages', label: 'Messages'},
-    {id: 'bookings', label: 'Bookings'},
+    {id: 'map', label: t('navRooms')},
+    {id: 'messages', label: t('navMessages')},
+    {id: 'bookings', label: t('navBookings')},
   ];
 
   const handleSelectListProperty = () => {
@@ -91,10 +64,10 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   const handleCopyInvite = async () => {
-    const shareUrl = typeof window !== 'undefined' ? window.location.origin : 'https://nearroom.app';
+    const shareUrl = typeof window !== 'undefined' ? window.location.origin : 'https://kamrago.app';
     try {
       await navigator.clipboard.writeText(
-        `Find verified rooms & zero-brokerage stays on NearRoom: ${shareUrl}`
+        `Find verified rooms & zero-brokerage stays on Kamrago: ${shareUrl}`
       );
       setCopiedInvite(true);
       setTimeout(() => setCopiedInvite(false), 2500);
@@ -103,11 +76,8 @@ export const Header: React.FC<HeaderProps> = ({
     }
   };
 
-  const handlePickLanguage = (lang: string) => {
+  const handlePickLanguage = (lang: SupportedLanguage) => {
     setSelectedLang(lang);
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem('nearroom_lang', lang);
-    }
     setLangSearch('');
     setActiveModal(null);
   };
@@ -120,7 +90,7 @@ export const Header: React.FC<HeaderProps> = ({
     <>
       <header className="sticky top-0 z-40 border-b border-teal-900/10 dark:border-teal-500/15 bg-white/90 dark:bg-[#0B171A]/95 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 sm:gap-8">
-          {/* Zone 1: 3-line Menu button + NearRoom logo */}
+          {/* Zone 1: 3-line Menu button + Kamrago logo */}
           <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
             <button
               type="button"
@@ -137,14 +107,13 @@ export const Header: React.FC<HeaderProps> = ({
               className="inline-flex items-center gap-2 font-display text-xl font-bold tracking-tight whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#00897B] rounded"
             >
               <img
-                src="/assets/aistudio/1795967660568_6349e5a6.png"
-                alt="NearRoom logo"
-                referrerPolicy="no-referrer"
-                className="w-8 h-8 rounded-lg object-cover shrink-0 shadow-sm shadow-teal-950/10"
+                src="/src/assets/images/kamrago_shield_pro_1796408874501.jpg"
+                alt="KamraGo logo"
+                className="w-9 h-9 rounded-lg object-cover shrink-0 shadow-sm shadow-teal-950/10"
               />
               <span>
-                <span className="text-[#00897B] dark:text-teal-400">Near</span>
-                <span className="text-[#1E293B] dark:text-slate-100">Room</span>
+                <span className="text-[#1E293B] dark:text-slate-100">Kamra</span>
+                <span className="text-[#00897B] dark:text-teal-400">Go</span>
               </span>
             </button>
           </div>
@@ -184,14 +153,14 @@ export const Header: React.FC<HeaderProps> = ({
               {userProfile
                 ? userProfile.displayName.split(' ')[0]
                 : isSignedInUnverified
-                ? 'Verify Email'
-                : 'Login / Register'}
+                ? t('verifyEmail')
+                : t('loginRegister')}
             </button>
           </div>
         </div>
       </header>
 
-      {/* 3-line Hamburger Slide-Over Menu (matching screenshot style with NearRoom branding) */}
+      {/* 3-line Hamburger Slide-Over Menu (Kamrago branding) */}
       {menuOpen && (
         <div
           className="fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-[1px] flex"
@@ -202,18 +171,17 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             <div>
-              {/* Top NearRoom Drawer Bar */}
+              {/* Top Kamrago Drawer Bar */}
               <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
                 <div className="inline-flex items-center gap-2 font-display text-lg font-bold tracking-tight">
                   <img
-                    src="/assets/aistudio/1795967660568_6349e5a6.png"
-                    alt="NearRoom logo"
-                    referrerPolicy="no-referrer"
-                    className="w-7 h-7 rounded-lg object-cover"
+                    src="/src/assets/images/kamrago_shield_pro_1796408874501.jpg"
+                    alt="KamraGo logo"
+                    className="w-8 h-8 rounded-lg object-cover shrink-0"
                   />
                   <span>
-                    <span className="text-[#00897B] dark:text-teal-400">Near</span>
-                    <span className="text-[#1E293B] dark:text-slate-100">Room</span>
+                    <span className="text-[#1E293B] dark:text-slate-100">Kamra</span>
+                    <span className="text-[#00897B] dark:text-teal-400">Go</span>
                   </span>
                 </div>
                 <button
@@ -240,17 +208,17 @@ export const Header: React.FC<HeaderProps> = ({
                   <Users className="w-5 h-5 text-slate-700 dark:text-slate-300 mt-0.5 shrink-0" strokeWidth={1.75} />
                   <div>
                     <p className="text-[15px] font-medium text-[#1E293B] dark:text-slate-100">
-                      Invite Friends
+                      {t('inviteFriends')}
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      Share NearRoom app with friends and family
+                      {t('inviteFriendsSub')}
                     </p>
                   </div>
                 </button>
 
                 <div className="mx-5 my-1 border-b border-slate-100 dark:border-slate-800" />
 
-                {/* View saved NearRooms */}
+                {/* View saved Kamrago rooms */}
                 <button
                   type="button"
                   onClick={handleSelectSavedRooms}
@@ -258,7 +226,7 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   <Heart className="w-5 h-5 text-slate-700 dark:text-slate-300 shrink-0" strokeWidth={1.75} />
                   <span className="text-[15px] font-medium text-[#1E293B] dark:text-slate-100">
-                    View saved NearRooms
+                    {t('viewSavedRooms')}
                   </span>
                 </button>
 
@@ -274,10 +242,10 @@ export const Header: React.FC<HeaderProps> = ({
                   <HelpCircle className="w-5 h-5 text-slate-700 dark:text-slate-300 shrink-0" strokeWidth={1.75} />
                   <div>
                     <p className="text-[15px] font-medium text-[#1E293B] dark:text-slate-100">
-                      Need help
+                      {t('needHelp')}
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Chat assistant for payment, password &amp; support
+                      {t('needHelpSub')}
                     </p>
                   </div>
                 </button>
@@ -294,13 +262,15 @@ export const Header: React.FC<HeaderProps> = ({
                   <span className="flex items-center gap-4">
                     <Languages className="w-5 h-5 text-slate-700 dark:text-slate-300 shrink-0" strokeWidth={1.75} />
                     <span className="text-[15px] font-medium text-[#1E293B] dark:text-slate-100">
-                      Change language
+                      {t('changeLanguage')}
                     </span>
                   </span>
-                  <span className="text-xs font-medium text-[#00897B] dark:text-teal-400">
-                    {selectedLang.split(' ')[0]}
+                  <span className="text-xs font-semibold text-[#00897B] dark:text-teal-400 shrink-0">
+                    {langMeta.shortLabel}
                   </span>
                 </button>
+
+                <div className="mx-5 my-1 border-b border-slate-100 dark:border-slate-800" />
 
                 {/* Privacy Policy */}
                 <button
@@ -309,15 +279,15 @@ export const Header: React.FC<HeaderProps> = ({
                     setMenuOpen(false);
                     setActiveModal('privacy');
                   }}
-                  className="w-full px-5 py-3.5 flex items-center gap-4 text-left hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors"
+                  className="w-full min-h-[48px] px-5 py-3.5 flex items-center gap-4 text-left hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors"
                 >
                   <Lock className="w-5 h-5 text-slate-700 dark:text-slate-300 shrink-0" strokeWidth={1.75} />
                   <div>
-                    <p className="text-[15px] font-medium text-[#1E293B] dark:text-slate-100">
-                      Privacy Policy
+                    <p className="text-[15px] font-semibold text-[#1E293B] dark:text-slate-100">
+                      {t('privacyPolicy')}
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Data protection, GPS &amp; payment safety
+                      {t('privacyPolicySub')}
                     </p>
                   </div>
                 </button>
@@ -329,15 +299,15 @@ export const Header: React.FC<HeaderProps> = ({
                     setMenuOpen(false);
                     setActiveModal('terms');
                   }}
-                  className="w-full px-5 py-3.5 flex items-center gap-4 text-left hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors"
+                  className="w-full min-h-[48px] px-5 py-3.5 flex items-center gap-4 text-left hover:bg-slate-50 dark:hover:bg-slate-800/70 transition-colors"
                 >
                   <FileText className="w-5 h-5 text-slate-700 dark:text-slate-300 shrink-0" strokeWidth={1.75} />
                   <div>
-                    <p className="text-[15px] font-medium text-[#1E293B] dark:text-slate-100">
-                      Terms &amp; Conditions
+                    <p className="text-[15px] font-semibold text-[#1E293B] dark:text-slate-100">
+                      {t('termsConditions')}
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Zero-brokerage, owner &amp; renter rules
+                      {t('termsConditionsSub')}
                     </p>
                   </div>
                 </button>
@@ -347,7 +317,7 @@ export const Header: React.FC<HeaderProps> = ({
                 {/* Are you a property owner? -> List your property */}
                 <div className="pt-2 pb-3">
                   <p className="px-5 pb-2 text-lg font-bold text-[#1E293B] dark:text-slate-100">
-                    Are you a property owner?
+                    {t('areYouOwner')}
                   </p>
                   <button
                     type="button"
@@ -356,7 +326,7 @@ export const Header: React.FC<HeaderProps> = ({
                   >
                     <Building2 className="w-5 h-5 text-[#1E293B] dark:text-slate-200 shrink-0" strokeWidth={1.75} />
                     <span className="text-[15px] font-medium text-[#1E293B] dark:text-slate-100">
-                      List your property
+                      {t('listYourProperty')}
                     </span>
                   </button>
                 </div>
@@ -365,7 +335,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             {/* Version Footer */}
             <div className="px-5 py-3.5 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
-              NearRoom Version 1.0.0
+              {t('versionText')}
             </div>
           </div>
         </div>
@@ -385,18 +355,36 @@ export const Header: React.FC<HeaderProps> = ({
             } max-h-[88vh] flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl overflow-hidden`}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
-              <h3 className="text-base font-bold text-[#1E293B] dark:text-slate-100">
-                {activeModal === 'invite'
-                  ? 'Invite Friends to NearRoom'
-                  : activeModal === 'help'
-                  ? 'NearRoom Help Guides'
-                  : activeModal === 'language'
-                  ? 'Choose App Language'
-                  : activeModal === 'terms'
-                  ? 'NearRoom Terms & Conditions'
-                  : 'NearRoom Privacy Policy'}
-              </h3>
+            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
+                {activeModal === 'privacy' && (
+                  <span className="w-8 h-8 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-[#00897B] dark:text-teal-400 inline-flex items-center justify-center shrink-0">
+                    <Lock className="w-4 h-4" strokeWidth={2.25} />
+                  </span>
+                )}
+                {activeModal === 'terms' && (
+                  <span className="w-8 h-8 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-[#00897B] dark:text-teal-400 inline-flex items-center justify-center shrink-0">
+                    <FileText className="w-4 h-4" strokeWidth={2.25} />
+                  </span>
+                )}
+                <h3
+                  className={
+                    activeModal === 'privacy' || activeModal === 'terms'
+                      ? 'font-display text-xl sm:text-2xl font-extrabold tracking-tight text-[#0F172A] dark:text-white truncate'
+                      : 'text-base font-bold text-[#1E293B] dark:text-slate-100 truncate'
+                  }
+                >
+                  {activeModal === 'invite'
+                    ? t('inviteTitle')
+                    : activeModal === 'help'
+                    ? t('helpTitle')
+                    : activeModal === 'language'
+                    ? t('chooseAppLanguage')
+                    : activeModal === 'terms'
+                    ? t('termsTitle')
+                    : t('privacyTitle')}
+                </h3>
+              </div>
               <button
                 type="button"
                 onClick={() => {
@@ -404,7 +392,7 @@ export const Header: React.FC<HeaderProps> = ({
                   setActiveModal(null);
                 }}
                 aria-label="Close dialog"
-                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -414,7 +402,7 @@ export const Header: React.FC<HeaderProps> = ({
               {activeModal === 'invite' && (
                 <>
                   <p className="leading-relaxed">
-                    Share NearRoom with friends and colleagues looking for verified rooms and zero-brokerage stays across India.
+                    {t('inviteDesc')}
                   </p>
                   <button
                     type="button"
@@ -424,12 +412,12 @@ export const Header: React.FC<HeaderProps> = ({
                     {copiedInvite ? (
                       <>
                         <Check className="w-4 h-4" />
-                        Invite Link Copied!
+                        {t('inviteCopied')}
                       </>
                     ) : (
                       <>
                         <Copy className="w-4 h-4" />
-                        Copy Invite Link
+                        {t('copyInviteLink')}
                       </>
                     )}
                   </button>
@@ -446,7 +434,7 @@ export const Header: React.FC<HeaderProps> = ({
                       type="text"
                       value={langSearch}
                       onChange={(e) => setLangSearch(e.target.value)}
-                      placeholder="Search Indian language (e.g. Hindi, Tamil, Bengali...)"
+                      placeholder={t('searchLanguagePlaceholder')}
                       className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-sm text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#00897B]"
                     />
                   </div>
@@ -469,174 +457,165 @@ export const Header: React.FC<HeaderProps> = ({
                       ))
                     ) : (
                       <p className="text-center text-xs text-slate-500 dark:text-slate-400 py-6">
-                        No matching language found.
+                        {t('noLanguageFound')}
                       </p>
                     )}
                   </div>
                 </div>
               )}
 
-              {(activeModal === 'privacy' || activeModal === 'terms') && (
-                <div className="space-y-4 text-xs sm:text-sm leading-relaxed">
-                  {/* Switch Tabs between Privacy Policy and Terms & Conditions */}
-                  <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-1">
-                    <button
-                      type="button"
-                      onClick={() => setActiveModal('privacy')}
-                      className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 px-3 text-xs font-semibold transition-colors ${
-                        activeModal === 'privacy'
-                          ? 'bg-[#00897B] text-white shadow-xs'
-                          : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-900'
-                      }`}
-                    >
-                      <Lock className="w-3.5 h-3.5" />
-                      Privacy Policy
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveModal('terms')}
-                      className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 px-3 text-xs font-semibold transition-colors ${
-                        activeModal === 'terms'
-                          ? 'bg-[#00897B] text-white shadow-xs'
-                          : 'text-slate-600 dark:text-slate-300 hover:bg-white dark:hover:bg-slate-900'
-                      }`}
-                    >
-                      <FileText className="w-3.5 h-3.5" />
-                      Terms &amp; Conditions
-                    </button>
+              {activeModal === 'privacy' && (
+                <div className="space-y-4 text-sm leading-relaxed">
+                  <div className="rounded-xl border border-teal-200/80 dark:border-teal-800/70 bg-teal-50/60 dark:bg-teal-950/35 p-4 flex items-start gap-3">
+                    <ShieldCheck className="w-5 h-5 text-[#00897B] dark:text-teal-400 mt-0.5 shrink-0" strokeWidth={2.25} />
+                    <div className="space-y-1">
+                      <h4 className="font-display text-base font-extrabold tracking-tight text-[#0F172A] dark:text-white">
+                        Kamrago Privacy Promise
+                      </h4>
+                      <p className="text-[13px] sm:text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                        Your personal details, location pins, chats, and rent records are encrypted and used strictly to help you find or list verified rooms safely.
+                      </p>
+                    </div>
                   </div>
 
-                  {activeModal === 'privacy' ? (
-                    <div className="space-y-3">
-                      <div className="rounded-xl border border-teal-200 dark:border-teal-800/70 bg-teal-50/50 dark:bg-teal-950/30 p-3 flex items-start gap-2.5">
-                        <ShieldCheck className="w-4 h-4 text-[#00897B] dark:text-teal-400 mt-0.5 shrink-0" />
-                        <p className="text-xs text-slate-700 dark:text-slate-200">
-                          <strong>NearRoom Privacy Promise:</strong> Your personal details, location pins, chats, and rent records are encrypted and used strictly to help you find or list verified rooms safely.
-                        </p>
-                      </div>
+                  <div className="divide-y divide-slate-200/80 dark:divide-slate-800">
+                    <section className="py-3.5 first:pt-1 space-y-1.5">
+                      <h4 className="font-display text-[15px] sm:text-base font-extrabold tracking-tight text-[#0F172A] dark:text-white leading-snug">
+                        1. Verified Account &amp; Contact Protection
+                      </h4>
+                      <p className="text-[13px] sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                        We collect only essential profile information (name, verified email, phone number, and optional KYC reference). Private phone numbers are protected and only used so genuine renters and owners can connect.
+                      </p>
+                    </section>
 
-                      <div className="space-y-2.5">
-                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-1">
-                          <p className="text-xs font-bold text-[#1E293B] dark:text-slate-100">
-                            1. Verified Account &amp; Contact Protection
-                          </p>
-                          <p className="text-xs text-slate-600 dark:text-slate-300">
-                            We collect only essential profile information (name, verified email, phone number, and optional KYC reference). Private phone numbers are protected and only used so genuine renters and owners can connect.
-                          </p>
-                        </div>
+                    <section className="py-3.5 space-y-1.5">
+                      <h4 className="font-display text-[15px] sm:text-base font-extrabold tracking-tight text-[#0F172A] dark:text-white leading-snug">
+                        2. Live GPS &amp; Google Maps Location Privacy
+                      </h4>
+                      <p className="text-[13px] sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                        GPS access is triggered only when you tap <strong>Use Live GPS</strong> or <strong>Live Location</strong> to show property pins, nearby rooms, and directions. Kamrago never tracks your location silently in the background.
+                      </p>
+                    </section>
 
-                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-1">
-                          <p className="text-xs font-bold text-[#1E293B] dark:text-slate-100">
-                            2. Live GPS &amp; Google Maps Location Privacy
-                          </p>
-                          <p className="text-xs text-slate-600 dark:text-slate-300">
-                            GPS access is triggered only when you tap <strong>Use Live GPS</strong> or <strong>Live Location</strong> to show property pins, nearby rooms, and directions. NearRoom never tracks your location silently in the background.
-                          </p>
-                        </div>
+                    <section className="py-3.5 space-y-1.5">
+                      <h4 className="font-display text-[15px] sm:text-base font-extrabold tracking-tight text-[#0F172A] dark:text-white leading-snug">
+                        3. Direct Chats, Leases &amp; HRA Receipts
+                      </h4>
+                      <p className="text-[13px] sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                        Your 1-on-1 messages, booking records, and HRA rent receipts are strictly scoped to the participating renter and owner and cannot be viewed by unrelated users.
+                      </p>
+                    </section>
 
-                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-1">
-                          <p className="text-xs font-bold text-[#1E293B] dark:text-slate-100">
-                            3. Direct Chats, Leases &amp; HRA Receipts
-                          </p>
-                          <p className="text-xs text-slate-600 dark:text-slate-300">
-                            Your 1-on-1 messages, booking records, and HRA rent receipts are strictly scoped to the participating renter and owner and cannot be viewed by unrelated users.
-                          </p>
-                        </div>
+                    <section className="py-3.5 space-y-1.5">
+                      <h4 className="font-display text-[15px] sm:text-base font-extrabold tracking-tight text-[#0F172A] dark:text-white leading-snug">
+                        4. Payment &amp; Financial Security
+                      </h4>
+                      <p className="text-[13px] sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                        Online rent and deposit payments are verified via secure gateway checkout (UPI, Cards, NetBanking). Kamrago never stores your UPI PIN, netbanking passwords, or full card details.
+                      </p>
+                    </section>
 
-                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-1">
-                          <p className="text-xs font-bold text-[#1E293B] dark:text-slate-100">
-                            4. Payment &amp; Financial Security
-                          </p>
-                          <p className="text-xs text-slate-600 dark:text-slate-300">
-                            Online rent and deposit payments are verified via secure gateway checkout (UPI, Cards, NetBanking). NearRoom never stores your UPI PIN, netbanking passwords, or full card details.
-                          </p>
-                        </div>
+                    <section className="py-3.5 last:pb-1 space-y-1.5">
+                      <h4 className="font-display text-[15px] sm:text-base font-extrabold tracking-tight text-[#0F172A] dark:text-white leading-snug">
+                        5. Data Control &amp; Indian DPDP Compliance
+                      </h4>
+                      <p className="text-[13px] sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                        In line with India&apos;s Digital Personal Data Protection (DPDP) Act, you can edit your profile, delete rent receipts, remove your property listings anytime, and control offline saved data on your device.
+                      </p>
+                    </section>
+                  </div>
 
-                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-1">
-                          <p className="text-xs font-bold text-[#1E293B] dark:text-slate-100">
-                            5. Data Control &amp; Indian DPDP Compliance
-                          </p>
-                          <p className="text-xs text-slate-600 dark:text-slate-300">
-                            In line with India&apos;s Digital Personal Data Protection (DPDP) Act, you can edit your profile, delete rent receipts, remove your property listings anytime, and control offline saved data on your device.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="space-y-3">
-                      <div className="rounded-xl border border-teal-200 dark:border-teal-800/70 bg-teal-50/50 dark:bg-teal-950/30 p-3 flex items-start gap-2.5">
-                        <FileText className="w-4 h-4 text-[#00897B] dark:text-teal-400 mt-0.5 shrink-0" />
-                        <p className="text-xs text-slate-700 dark:text-slate-200">
-                          <strong>NearRoom User Agreement:</strong> By browsing rooms, booking stays, or listing properties on NearRoom, you agree to keep all listings, payments, and communication honest and lawful.
-                        </p>
-                      </div>
-
-                      <div className="space-y-2.5">
-                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-1">
-                          <p className="text-xs font-bold text-[#1E293B] dark:text-slate-100">
-                            1. Zero-Brokerage Direct Platform
-                          </p>
-                          <p className="text-xs text-slate-600 dark:text-slate-300">
-                            NearRoom connects renters directly with verified room owners across India with zero brokerage fees. Users must not use the platform to solicit unauthorized middleman commissions.
-                          </p>
-                        </div>
-
-                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-1">
-                          <p className="text-xs font-bold text-[#1E293B] dark:text-slate-100">
-                            2. Property Owner Responsibilities
-                          </p>
-                          <p className="text-xs text-slate-600 dark:text-slate-300">
-                            Owners must upload real photos/videos, mention true monthly rent, security deposit, house rules, and pin the accurate Google Map location. Sold or occupied rooms must be updated promptly.
-                          </p>
-                        </div>
-
-                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-1">
-                          <p className="text-xs font-bold text-[#1E293B] dark:text-slate-100">
-                            3. Renter Verification &amp; Room Inspection
-                          </p>
-                          <p className="text-xs text-slate-600 dark:text-slate-300">
-                            Renters should verify property details, live location, amenities, and owner identity (or visit in person) before moving in or releasing large deposits outside verified checkout.
-                          </p>
-                        </div>
-
-                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-1">
-                          <p className="text-xs font-bold text-[#1E293B] dark:text-slate-100">
-                            4. Bookings, Rent, Deposits &amp; HRA Receipts
-                          </p>
-                          <p className="text-xs text-slate-600 dark:text-slate-300">
-                            Monthly due dates, refundable deposits, lock-in duration, and notice periods follow the Leave &amp; License terms agreed at booking. Digital HRA receipts reflect verified payments recorded on NearRoom.
-                          </p>
-                        </div>
-
-                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-1">
-                          <p className="text-xs font-bold text-[#1E293B] dark:text-slate-100">
-                            5. Prohibited Activities &amp; Account Action
-                          </p>
-                          <p className="text-xs text-slate-600 dark:text-slate-300">
-                            Fake listings, misleading pricing, harassment in chat, discriminatory remarks, or fraudulent payment claims are strictly banned and may lead to permanent removal from NearRoom.
-                          </p>
-                        </div>
-
-                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3 space-y-1">
-                          <p className="text-xs font-bold text-[#1E293B] dark:text-slate-100">
-                            6. Platform Scope &amp; Applicable Law
-                          </p>
-                          <p className="text-xs text-slate-600 dark:text-slate-300">
-                            NearRoom serves as a digital discovery, booking, and rent-management bridge. Physical property condition, utility billing, and tenancy disputes are governed by applicable Indian rental laws.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
-                    <span className="text-[11px] text-slate-400">Updated Dec 2026 · NearRoom India</span>
+                  <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
+                    <span className="text-xs text-slate-500 dark:text-slate-400">Updated Dec 2026 · Kamrago India</span>
                     <button
                       type="button"
                       onClick={() => setActiveModal(null)}
-                      className="px-4 py-1.5 rounded-lg bg-[#00897B] text-white text-xs font-semibold hover:bg-[#00796B] transition-colors"
+                      className="min-h-[44px] px-5 py-2 rounded-xl bg-[#00897B] text-white text-sm font-semibold hover:bg-[#00796B] transition-colors"
                     >
-                      Close
+                      {t('close')}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {activeModal === 'terms' && (
+                <div className="space-y-4 text-sm leading-relaxed">
+                  <div className="rounded-xl border border-teal-200/80 dark:border-teal-800/70 bg-teal-50/60 dark:bg-teal-950/35 p-4 flex items-start gap-3">
+                    <FileText className="w-5 h-5 text-[#00897B] dark:text-teal-400 mt-0.5 shrink-0" strokeWidth={2.25} />
+                    <div className="space-y-1">
+                      <h4 className="font-display text-base font-extrabold tracking-tight text-[#0F172A] dark:text-white">
+                        Kamrago User Agreement
+                      </h4>
+                      <p className="text-[13px] sm:text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                        By browsing rooms, booking stays, or listing properties on Kamrago, you agree to keep all listings, payments, and communication honest and lawful.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="divide-y divide-slate-200/80 dark:divide-slate-800">
+                    <section className="py-3.5 first:pt-1 space-y-1.5">
+                      <h4 className="font-display text-[15px] sm:text-base font-extrabold tracking-tight text-[#0F172A] dark:text-white leading-snug">
+                        1. Zero-Brokerage Direct Platform
+                      </h4>
+                      <p className="text-[13px] sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                        Kamrago connects renters directly with verified room owners across India with zero brokerage fees. Users must not use the platform to solicit unauthorized middleman commissions.
+                      </p>
+                    </section>
+
+                    <section className="py-3.5 space-y-1.5">
+                      <h4 className="font-display text-[15px] sm:text-base font-extrabold tracking-tight text-[#0F172A] dark:text-white leading-snug">
+                        2. Property Owner Responsibilities
+                      </h4>
+                      <p className="text-[13px] sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                        Owners must upload real photos/videos, mention true monthly rent, security deposit, house rules, and pin the accurate Google Map location. Sold or occupied rooms must be updated promptly.
+                      </p>
+                    </section>
+
+                    <section className="py-3.5 space-y-1.5">
+                      <h4 className="font-display text-[15px] sm:text-base font-extrabold tracking-tight text-[#0F172A] dark:text-white leading-snug">
+                        3. Renter Verification &amp; Room Inspection
+                      </h4>
+                      <p className="text-[13px] sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                        Renters should verify property details, live location, amenities, and owner identity (or visit in person) before moving in or releasing large deposits outside verified checkout.
+                      </p>
+                    </section>
+
+                    <section className="py-3.5 space-y-1.5">
+                      <h4 className="font-display text-[15px] sm:text-base font-extrabold tracking-tight text-[#0F172A] dark:text-white leading-snug">
+                        4. Bookings, Rent, Deposits &amp; HRA Receipts
+                      </h4>
+                      <p className="text-[13px] sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                        Monthly due dates, refundable deposits, lock-in duration, and notice periods follow the Leave &amp; License terms agreed at booking. Digital HRA receipts reflect verified payments recorded on Kamrago.
+                      </p>
+                    </section>
+
+                    <section className="py-3.5 space-y-1.5">
+                      <h4 className="font-display text-[15px] sm:text-base font-extrabold tracking-tight text-[#0F172A] dark:text-white leading-snug">
+                        5. Prohibited Activities &amp; Account Action
+                      </h4>
+                      <p className="text-[13px] sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                        Fake listings, misleading pricing, harassment in chat, discriminatory remarks, or fraudulent payment claims are strictly banned and may lead to permanent removal from Kamrago.
+                      </p>
+                    </section>
+
+                    <section className="py-3.5 last:pb-1 space-y-1.5">
+                      <h4 className="font-display text-[15px] sm:text-base font-extrabold tracking-tight text-[#0F172A] dark:text-white leading-snug">
+                        6. Platform Scope &amp; Applicable Law
+                      </h4>
+                      <p className="text-[13px] sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                        Kamrago serves as a digital discovery, booking, and rent-management bridge. Physical property condition, utility billing, and tenancy disputes are governed by applicable Indian rental laws.
+                      </p>
+                    </section>
+                  </div>
+
+                  <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2">
+                    <span className="text-xs text-slate-500 dark:text-slate-400">Updated Dec 2026 · Kamrago India</span>
+                    <button
+                      type="button"
+                      onClick={() => setActiveModal(null)}
+                      className="min-h-[44px] px-5 py-2 rounded-xl bg-[#00897B] text-white text-sm font-semibold hover:bg-[#00796B] transition-colors"
+                    >
+                      {t('close')}
                     </button>
                   </div>
                 </div>

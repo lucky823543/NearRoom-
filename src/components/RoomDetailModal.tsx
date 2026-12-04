@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import {getDistanceKm, PUNE_CENTER} from '../data/puneRooms';
 import {fetchGatewayConfig, processRazorpayPayment} from '../lib/paymentGateway';
+import {useLanguage} from '../i18n/LanguageContext';
 import {FIELD_LIMITS, PaymentMethod, Review, RoomListing, UserProfile} from '../types';
 import {buildGoogleMapsDirectionsUrl, PropertyLocationMap} from './PropertyGoogleMap';
 
@@ -64,6 +65,7 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
   onSubmitReview,
   onRequireAuth,
 }) => {
+  const {t} = useLanguage();
   const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const [mediaMode, setMediaMode] = useState<'photos' | 'video'>('photos');
   const [bookingStep, setBookingStep] = useState<'details' | 'checkout' | 'confirmed'>('details');
@@ -493,13 +495,13 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
           <div className="lg:sticky lg:top-24 rounded-xl border border-teal-900/10 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 shadow-sm shadow-teal-950/5 p-5 space-y-5">
             <div className="flex items-baseline justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
               <div>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Monthly Rent</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{t('monthlyRent')}</p>
                 <p className="font-mono tabular-nums text-2xl font-bold text-slate-900 dark:text-slate-100">
                   ₹{room.monthlyRent.toLocaleString('en-IN')}
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-xs text-slate-500 dark:text-slate-400">Refundable Deposit</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{t('securityDeposit')}</p>
                 <p className="font-mono tabular-nums text-base font-semibold text-slate-800 dark:text-slate-200">
                   ₹{room.deposit.toLocaleString('en-IN')}
                 </p>
@@ -509,7 +511,7 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
             {/* Room Owner Contact Box (Phone + Chat) */}
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-4 space-y-3">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-500 dark:text-slate-400">Room Owner</span>
+                <span className="text-slate-500 dark:text-slate-400">{t('roomOwner')}</span>
                 <span className="font-semibold text-slate-900 dark:text-slate-100 inline-flex items-center gap-1">
                   {room.ownerName}
                   {room.verified && <ShieldCheck className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />}
@@ -517,7 +519,7 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
               </div>
 
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="text-slate-500 dark:text-slate-400">Owner Phone</span>
+                <span className="text-slate-500 dark:text-slate-400">{t('ownerPhone')}</span>
                 {cleanTelHref ? (
                   <a
                     href={cleanTelHref}
@@ -528,7 +530,7 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
                   </a>
                 ) : (
                   <span className="text-slate-600 dark:text-slate-300 font-medium">
-                    Available via Direct Chat
+                    {t('availableViaDirectChat')}
                   </span>
                 )}
               </div>
@@ -552,7 +554,7 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
                   } inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors`}
                 >
                   <MessageSquare className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-                  Chat with Owner
+                  {t('chatWithOwner')}
                 </button>
               </div>
             </div>
@@ -617,13 +619,13 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
                 </div>
                 <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-3 text-xs space-y-1">
                   <div className="flex justify-between">
-                    <span className="text-slate-500">Security Deposit</span>
+                    <span className="text-slate-500">{t('securityDeposit')}</span>
                     <span className="font-mono tabular-nums font-medium">
                       ₹{room.deposit.toLocaleString('en-IN')}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-500">First Month Rent</span>
+                    <span className="text-slate-500">{t('monthlyRent')}</span>
                     <span className="font-mono tabular-nums font-medium">
                       ₹{room.monthlyRent.toLocaleString('en-IN')}
                     </span>
@@ -665,7 +667,7 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
                     onClick={() => setBookingStep('details')}
                     className="px-3 py-2.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200"
                   >
-                    Back
+                    {t('back')}
                   </button>
                   <button
                     type="submit"
@@ -694,7 +696,7 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
                   }}
                   className="w-full py-2.5 px-4 rounded-lg bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 disabled:opacity-50 transition-colors"
                 >
-                  {room.status === 'available' ? 'Book Room & Generate Lease' : 'Currently Unavailable'}
+                  {room.status === 'available' ? t('bookRoomGenerateLease') : t('currentlyUnavailable')}
                 </button>
 
                 <button
@@ -703,7 +705,7 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
                   className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg border border-[#00897B] bg-teal-50/70 dark:bg-teal-950/40 text-[#00897B] dark:text-teal-300 text-sm font-semibold hover:bg-teal-100/80 dark:hover:bg-teal-950/60 transition-colors"
                 >
                   <LocateFixed className="w-4 h-4" />
-                  Live Location on Google Map
+                  {t('liveLocationGoogleMap')}
                 </button>
               </div>
             )}
@@ -721,14 +723,14 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100">
-                Other Available Rooms
+                {t('otherAvailableRooms')}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Compare nearby rooms, rent, amenities, and owner contact details across India
+                {t('compareNearbyRooms')}
               </p>
             </div>
             <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
-              {otherRooms.length} rooms
+              {otherRooms.length} {t('roomsCountSuffix')}
             </span>
           </div>
 
@@ -758,7 +760,7 @@ export const RoomDetailModal: React.FC<RoomDetailModalProps> = ({
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="font-mono tabular-nums text-base font-bold text-slate-900 dark:text-slate-100">
                         ₹{other.monthlyRent.toLocaleString('en-IN')}
-                        <span className="text-xs font-sans font-normal text-slate-500">/mo</span>
+                        <span className="text-xs font-sans font-normal text-slate-500">{t('perMonth')}</span>
                       </span>
                       <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
                         Dep: ₹{other.deposit.toLocaleString('en-IN')}

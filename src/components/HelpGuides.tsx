@@ -8,6 +8,7 @@ import {
   Search,
   ShieldCheck,
 } from 'lucide-react';
+import {useLanguage} from '../i18n/LanguageContext';
 
 interface HelpGuideItem {
   id: string;
@@ -26,7 +27,7 @@ const HELP_GUIDES: HelpGuideItem[] = [
     keywords: ['pay', 'payment', 'upi', 'razorpay', 'card', 'refund', 'receipt', 'hra', 'deposit', 'rent', 'delete'],
     Icon: CreditCard,
     steps: [
-      'NearRoom supports Razorpay UPI, Cards & NetBanking. If money was debited on a failed booking, Razorpay auto-refunds it to your bank/UPI within 5–7 business days.',
+      'Kamrago supports Razorpay UPI, Cards & NetBanking. If money was debited on a failed booking, Razorpay auto-refunds it to your bank/UPI within 5–7 business days.',
       'Open the Bookings tab to verify payment status using your Transaction or UPI Reference ID.',
       'For HRA Rent Receipts: open Bookings -> tap HRA Receipt on any lease or payment row to view/print, or tap Delete to remove an old receipt.',
     ],
@@ -50,8 +51,8 @@ const HELP_GUIDES: HelpGuideItem[] = [
     keywords: ['verify', 'verification', 'otp', 'confirm', 'spam', 'resend', 'email'],
     Icon: ShieldCheck,
     steps: [
-      'Check your email Spam, Junk, and Promotions folders for the NearRoom verification link.',
-      'Click the verification link inside the email, then return to NearRoom and tap "I\'ve Verified, Continue".',
+      'Check your email Spam, Junk, and Promotions folders for the Kamrago verification link.',
+      'Click the verification link inside the email, then return to Kamrago and tap "I\'ve Verified, Continue".',
       'If the link expired or is missing, tap "Resend Verification Email" or sign in using Google Sign-In.',
     ],
   },
@@ -87,7 +88,7 @@ const HELP_GUIDES: HelpGuideItem[] = [
     steps: [
       'Open any room and tap Chat to message the verified property owner directly with zero brokerage.',
       'Review monthly rent, deposit, and Leave & License terms in the Bookings tab before confirming a stay.',
-      'Read NearRoom Privacy Policy and Terms & Conditions anytime from the top-left 3-line menu.',
+      'Read Kamrago Privacy Policy and Terms & Conditions anytime from the top-left 3-line menu.',
     ],
   },
 ];
@@ -95,6 +96,7 @@ const HELP_GUIDES: HelpGuideItem[] = [
 const CATEGORIES = ['All', 'Payments', 'Account', 'Location', 'Owners', 'Booking'] as const;
 
 export const HelpGuides: React.FC = () => {
+  const {t} = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<(typeof CATEGORIES)[number]>('All');
 
@@ -122,7 +124,7 @@ export const HelpGuides: React.FC = () => {
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search help topics (payment, password, map, HRA...)"
+          placeholder={t('searchHelpPlaceholder')}
           className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-xs sm:text-sm text-[#1E293B] dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[#00897B]"
         />
       </div>
@@ -140,7 +142,7 @@ export const HelpGuides: React.FC = () => {
                 : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
             }`}
           >
-            {category}
+            {category === 'All' ? t('helpAll') : category}
           </button>
         ))}
       </div>
@@ -171,7 +173,7 @@ export const HelpGuides: React.FC = () => {
           })
         ) : (
           <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-6 text-center text-xs text-slate-500 dark:text-slate-400">
-            No matching guide found. Try another keyword or select All.
+            {t('noHelpMatch')}
           </div>
         )}
       </div>

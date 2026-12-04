@@ -75,6 +75,7 @@ import {NotificationsDrawer} from './components/NotificationsDrawer';
 import {OfflineIndicator} from './components/OfflineIndicator';
 import {OwnerHubView} from './components/OwnerHubView';
 import {RenterBottomNav, RenterBottomTab} from './components/RenterBottomNav';
+import {useLanguage} from './i18n/LanguageContext';
 import {RoomDetailModal} from './components/RoomDetailModal';
 
 function makeSafeId(prefix: string): string {
@@ -102,6 +103,7 @@ function mergeById<T extends {id: string}>(a: T[], b: T[]): T[] {
 
 function AppContent() {
   const isOnline = useOnlineStatus();
+  const {t} = useLanguage();
 
   const [activeTab, setActiveTab] = useState<ActiveTab>('map');
   const [darkMode, setDarkMode] = useState<boolean>(() => {
@@ -223,7 +225,9 @@ function AppContent() {
       pendingRole = pendingRoleRef.current.accountType;
     } else if (typeof window !== 'undefined') {
       try {
-        const raw = window.sessionStorage.getItem('nearroom_pending_role');
+        const raw =
+          window.sessionStorage.getItem('kamrago_pending_role') ||
+          window.sessionStorage.getItem('nearroom_pending_role');
         if (raw) {
           const parsed = JSON.parse(raw) as {email: string; accountType: AccountType};
           if (parsed && parsed.email === (user.email || '').toLowerCase()) {
@@ -244,7 +248,7 @@ function AppContent() {
         setUserProfile(snap.data() as UserProfile);
       } else {
         const defaultName =
-          user.displayName || (user.email ? user.email.split('@')[0] : 'NearRoom User');
+          user.displayName || (user.email ? user.email.split('@')[0] : 'Kamrago User');
         const newProfile: UserProfile = {
           uid: user.uid,
           displayName: defaultName,
@@ -285,7 +289,7 @@ function AppContent() {
         displayName:
           loadedProfile?.displayName ||
           user.displayName ||
-          (user.email ? user.email.split('@')[0] : 'NearRoom User'),
+          (user.email ? user.email.split('@')[0] : 'Kamrago User'),
         accountType: loadedProfile?.accountType || pendingRole || 'tenant',
         workplaceOrArea: loadedProfile?.workplaceOrArea || 'India',
         phone: loadedPhone,
@@ -293,6 +297,7 @@ function AppContent() {
 
       pendingRoleRef.current = null;
       if (typeof window !== 'undefined') {
+        window.sessionStorage.removeItem('kamrago_pending_role');
         window.sessionStorage.removeItem('nearroom_pending_role');
       }
     } catch (err) {
@@ -759,7 +764,7 @@ function AppContent() {
       };
       pendingRoleRef.current = pending;
       if (typeof window !== 'undefined') {
-        window.sessionStorage.setItem('nearroom_pending_role', JSON.stringify(pending));
+        window.sessionStorage.setItem('kamrago_pending_role', JSON.stringify(pending));
       }
 
       const cred = await createUserWithEmailAndPassword(auth, params.email, params.password);
@@ -790,7 +795,7 @@ function AppContent() {
       setFirebaseUser({...auth.currentUser});
       await syncVerifiedUserProfile(auth.currentUser);
       setActiveTab('map');
-      showToast('Email verified! Welcome to NearRoom.');
+      showToast('Email verified! Welcome to Kamrago.');
     } else {
       showToast('Not verified yet. Click the link in your email inbox first.');
     }
@@ -1067,7 +1072,7 @@ function AppContent() {
         uploaderId: firebaseUser.uid,
         title: `Leave & License Agreement — ${room.area}`,
         docType: 'Lease Agreement',
-        fileName: `NearRoom_Lease_${room.area.replace(/\s+/g, '_')}.txt`,
+        fileName: `Kamrago_Lease_${room.area.replace(/\s+/g, '_')}.txt`,
         fileSizeLabel: '4 KB',
         contentSummary: `RESIDENTIAL LEAVE & LICENSE AGREEMENT (INDIA)\nProperty: ${room.title}\nAddress: ${room.address}\nLicensor (Owner): ${room.ownerName}\nLicensee (Resident): ${userProfile.displayName}\nMonthly License Fee: ₹${room.monthlyRent.toLocaleString('en-IN')}\nRefundable Security Deposit: ₹${room.deposit.toLocaleString('en-IN')}\nCommencement: ${moveInDate}\nExpiration: ${leaseEndDate}\nPayment Ref: ${txRef} (${paymentMethod})`,
         expiryDate: leaseEndDate,
@@ -1379,7 +1384,7 @@ function AppContent() {
           body: `${roomInput.title} — ₹${roomInput.monthlyRent.toLocaleString('en-IN')}/mo`,
         });
       }
-      showToast('Room published to NearRoom!');
+      showToast('Room published to Kamrago!');
     } catch (err) {
       handleFirestoreError(err, OperationType.CREATE, `rooms/${roomId}`);
     }
@@ -1488,7 +1493,7 @@ function AppContent() {
     const perm = await Notification.requestPermission();
     setPushPermission(perm);
     if (perm === 'granted') {
-      new Notification('NearRoom Alerts Enabled', {
+      new Notification('Kamrago Alerts Enabled', {
         body: 'You will receive instant alerts for new rooms, rent deadlines, and lease renewals.',
       });
     }
@@ -1496,12 +1501,11 @@ function AppContent() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen flex items-center justify-center nearroom-bg p-4">
+      <div className="min-h-screen flex items-center justify-center kamrago-bg p-4">
         <img
-          src="/assets/aistudio/1795967660568_6349e5a6.png"
-          alt="NearRoom"
-          referrerPolicy="no-referrer"
-          className="w-16 h-16 rounded-xl object-contain shadow-md shadow-teal-950/10"
+          src="/src/assets/images/kamrago_shield_pro_1796408874501.jpg"
+          alt="KamraGo"
+          className="w-24 h-24 rounded-2xl object-cover shadow-md shadow-teal-950/15"
         />
       </div>
     );
@@ -1509,7 +1513,7 @@ function AppContent() {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen flex flex-col justify-center nearroom-bg text-[#1E293B] dark:text-slate-100 px-4 py-8">
+      <div className="min-h-screen flex flex-col justify-center kamrago-bg text-[#1E293B] dark:text-slate-100 px-4 py-8">
         <AuthPage
           userProfile={userProfile}
           privateInfo={privateInfo}
@@ -1541,7 +1545,7 @@ function AppContent() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col nearroom-bg text-[#1E293B] dark:text-slate-100">
+    <div className="min-h-screen flex flex-col kamrago-bg text-[#1E293B] dark:text-slate-100">
       {/* Tier 2 Google Maps Quota Defense Banner (Case A) */}
       {mapsQuotaExceeded && (
         <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
@@ -1714,8 +1718,8 @@ function AppContent() {
       >
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
           <p>
-            <span className="font-semibold text-[#00897B] dark:text-teal-400">Near</span>
-            <span className="font-semibold text-[#1E293B] dark:text-slate-200">Room</span> — Verified Room Discovery &amp; Property Management
+            <span className="font-semibold text-[#1E293B] dark:text-slate-200">Kamra</span>
+            <span className="font-semibold text-[#00897B] dark:text-teal-400">Go</span> — {t('footerTagline')}
           </p>
           <div className="flex items-center gap-4">
             <button
@@ -1726,7 +1730,7 @@ function AppContent() {
               }}
               className="hover:text-slate-900 dark:hover:text-slate-100"
             >
-              Rooms
+              {t('navRooms')}
             </button>
             <button
               type="button"
@@ -1736,7 +1740,7 @@ function AppContent() {
               }}
               className="hover:text-slate-900 dark:hover:text-slate-100"
             >
-              Offline Lease Vault
+              {t('offlineLeaseVault')}
             </button>
             <button
               type="button"
@@ -1747,7 +1751,7 @@ function AppContent() {
               }}
               className="hover:text-slate-900 dark:hover:text-slate-100"
             >
-              List your property
+              {t('listYourProperty')}
             </button>
           </div>
         </div>

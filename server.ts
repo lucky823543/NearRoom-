@@ -34,7 +34,7 @@ async function startServer() {
   }
 
   httpServer.listen(port, '0.0.0.0', () => {
-    console.log(`NearRoom server listening on port ${port}`);
+    console.log(`Kamrago server listening on port ${port}`);
   });
 }
 

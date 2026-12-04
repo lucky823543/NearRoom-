@@ -3,15 +3,19 @@ import * as dotenv from 'dotenv';
 
 dotenv.config();
 
-const databaseUrl = process.env.DATABASE_URL?.trim();
+const remoteDbUrl = (
+  process.env.SUPABASE_DB_URL ||
+  process.env.DATABASE_URL ||
+  ''
+).trim();
 const sqlHost = process.env.SQL_HOST;
 const sqlDbName = process.env.SQL_DB_NAME;
 const user = process.env.SQL_ADMIN_USER;
 const password = process.env.SQL_ADMIN_PASSWORD;
 
-if (!databaseUrl) {
+if (!remoteDbUrl) {
   if (!sqlHost) {
-    throw new Error('DATABASE_URL or SQL_HOST must be set in environment variables.');
+    throw new Error('SUPABASE_DB_URL, DATABASE_URL, or SQL_HOST must be set in environment variables.');
   }
   if (!sqlDbName) {
     throw new Error('SQL_DB_NAME must be set in environment variables.');
@@ -24,15 +28,29 @@ if (!databaseUrl) {
   }
 }
 
+function parseRemoteCredentials(rawUrl: string) {
+  const parsed = new URL(rawUrl);
+  const disableSsl =
+    process.env.PGSSLMODE === 'disable' ||
+    parsed.hostname === 'localhost' ||
+    parsed.hostname === '127.0.0.1';
+  return {
+    host: parsed.hostname,
+    port: parsed.port ? Number(parsed.port) : 5432,
+    user: decodeURIComponent(parsed.username),
+    password: decodeURIComponent(parsed.password),
+    database: parsed.pathname.replace(/^\//, '') || 'postgres',
+    ssl: disableSsl ? false : {rejectUnauthorized: false},
+  };
+}
+
 export default defineConfig({
   schema: './src/db/schema.ts',
   out: './drizzle',
   dialect: 'postgresql',
   schemaFilter: ['public'],
-  dbCredentials: databaseUrl
-    ? {
-        url: databaseUrl,
-      }
+  dbCredentials: remoteDbUrl
+    ? parseRemoteCredentials(remoteDbUrl)
     : {
         host: sqlHost!,
         user: user!,

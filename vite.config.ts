@@ -15,9 +15,9 @@ export default defineConfig(() => {
         includeAssets: ['apple-touch-icon.png', 'icon.svg'],
         manifest: {
           id: '/',
-          name: 'PuneNest — Pune Room & Rental Hub',
-          short_name: 'PuneNest',
-          description: 'Verified rooms near Pune IT parks, direct owner chat, rent tracking, and offline lease vault.',
+          name: 'Kamrago — Room & Rental Hub',
+          short_name: 'Kamrago',
+          description: 'Verified rooms across India, direct owner chat, rent tracking, and offline lease vault.',
           theme_color: '#0D9488',
           background_color: '#0F172A',
           display: 'standalone',

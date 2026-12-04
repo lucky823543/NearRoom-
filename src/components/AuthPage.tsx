@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {ArrowLeft, Eye, EyeOff, ShieldCheck} from 'lucide-react';
+import {useLanguage} from '../i18n/LanguageContext';
 import {AccountType, FIELD_LIMITS, UserPrivateInfo, UserProfile} from '../types';
 
 interface AuthPageProps {
@@ -31,7 +32,7 @@ interface AuthPageProps {
   }) => Promise<void>;
 }
 
-const NEARROOM_LOGO = '/assets/aistudio/1795967660568_6349e5a6.png';
+const KAMRAGO_LOGO = '/src/assets/images/kamrago_shield_pro_1796408874501.jpg';
 
 export const AuthPage: React.FC<AuthPageProps> = ({
   userProfile,
@@ -51,6 +52,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
   onSignOut,
   onSaveProfile,
 }) => {
+  const {t} = useLanguage();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -202,10 +204,10 @@ export const AuthPage: React.FC<AuthPageProps> = ({
       <div className="w-full max-w-md mx-auto">
         <div className="rounded-2xl border border-teal-900/10 dark:border-teal-500/20 bg-white/95 dark:bg-slate-900/95 shadow-xl shadow-teal-950/10 p-6 sm:p-8 space-y-5 text-center">
           <img
-            src={NEARROOM_LOGO}
-            alt="NearRoom Logo"
+            src={KAMRAGO_LOGO}
+            alt="KamraGo Logo"
             referrerPolicy="no-referrer"
-            className="w-20 h-20 rounded-2xl object-contain mx-auto shadow-sm shadow-teal-950/10"
+            className="w-20 h-20 rounded-2xl object-cover mx-auto shadow-sm shadow-teal-950/15"
           />
           <div className="space-y-1.5">
             <h1 className="font-display text-xl font-bold text-slate-900 dark:text-slate-100">
@@ -271,22 +273,22 @@ export const AuthPage: React.FC<AuthPageProps> = ({
             className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back
+            {t('back')}
           </button>
           <button
             type="button"
             onClick={() => void onSignOut()}
             className="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
-            Sign Out
+            {t('signOut')}
           </button>
         </div>
 
         <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 space-y-6">
           <div className="flex items-center gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
             <img
-              src={NEARROOM_LOGO}
-              alt="NearRoom"
+              src={KAMRAGO_LOGO}
+              alt="KamraGo"
               referrerPolicy="no-referrer"
               className="w-12 h-12 rounded-xl object-cover shrink-0 border border-slate-200 dark:border-slate-700"
             />
@@ -347,7 +349,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
               disabled={submitting}
               className="w-full py-2.5 text-sm font-semibold rounded-lg bg-teal-600 text-white hover:bg-teal-700 disabled:opacity-50"
             >
-              {submitting ? 'Saving...' : 'Save'}
+              {submitting ? 'Saving...' : t('saveSettings')}
             </button>
           </form>
         </div>
@@ -371,25 +373,25 @@ export const AuthPage: React.FC<AuthPageProps> = ({
           className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100"
         >
           <ArrowLeft className="w-4 h-4" />
-          Back
+          {t('back')}
         </button>
       )}
 
       <div className="rounded-2xl border border-teal-900/10 dark:border-teal-500/20 bg-white/95 dark:bg-slate-900/95 shadow-xl shadow-teal-950/10 p-6 sm:p-8 space-y-5">
         <div className="text-center space-y-2.5">
           <img
-            src={NEARROOM_LOGO}
-            alt="NearRoom Logo"
+            src={KAMRAGO_LOGO}
+            alt="KamraGo Logo"
             referrerPolicy="no-referrer"
-            className="w-20 h-20 rounded-2xl object-contain mx-auto shadow-sm shadow-teal-950/10"
+            className="w-20 h-20 rounded-2xl object-cover mx-auto shadow-sm shadow-teal-950/15"
           />
           <div>
             <p className="font-display text-lg font-bold tracking-tight">
-              <span className="text-[#00897B] dark:text-teal-400">Near</span>
-              <span className="text-[#1E293B] dark:text-slate-100">Room</span>
+              <span className="text-[#1E293B] dark:text-slate-100">Kamra</span>
+              <span className="text-[#00897B] dark:text-teal-400">Go</span>
             </p>
             <h1 className="font-display text-2xl font-bold text-[#1E293B] dark:text-slate-100">
-              Login / Register
+              {t('loginRegister')}
             </h1>
           </div>
         </div>
@@ -409,7 +411,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
-            Login
+            {t('login')}
           </button>
           <button
             type="button"
@@ -424,7 +426,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
-            Register
+            {t('register')}
           </button>
         </div>
 
@@ -532,8 +534,8 @@ export const AuthPage: React.FC<AuthPageProps> = ({
             {submitting
               ? 'Please wait...'
               : mode === 'register'
-              ? 'Register'
-              : 'Login'}
+              ? t('register')
+              : t('login')}
           </button>
         </form>
 
@@ -567,7 +569,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({
               d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
             />
           </svg>
-          {authLoading ? 'Connecting...' : 'Continue with Google'}
+          {authLoading ? 'Connecting...' : t('continueWithGoogle')}
         </button>
       </div>
     </div>

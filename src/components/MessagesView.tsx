@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
+import {useLanguage} from '../i18n/LanguageContext';
 import {ChatMessage, ChatThread, FIELD_LIMITS, RoomListing, UserProfile} from '../types';
 
 interface MessagesViewProps {
@@ -124,6 +125,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
   onSendMessage,
   onRequireAuth,
 }) => {
+  const {t} = useLanguage();
   const [draft, setDraft] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [showQuickReplies, setShowQuickReplies] = useState(false);
@@ -173,7 +175,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
           onClick={onRequireAuth}
           className="px-5 py-2.5 text-xs font-semibold rounded-xl bg-[#00897B] text-white hover:bg-[#00796B] transition-colors"
         >
-          Sign In to Open Messages
+          {t('signIn')}
         </button>
       </div>
     );
@@ -223,7 +225,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="font-display text-base font-bold text-[#1E293B] dark:text-slate-100">
-                Messages
+                {t('navMessages')}
               </h2>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 Tap a person to open 1-on-1 chat
@@ -414,7 +416,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 </div>
                 {activeRoom && (
                   <span className="font-mono tabular-nums text-xs font-bold text-[#00897B] dark:text-teal-400 shrink-0">
-                    ₹{activeRoom.monthlyRent.toLocaleString('en-IN')}/mo
+                    ₹{activeRoom.monthlyRent.toLocaleString('en-IN')}{t('perMonth')}
                   </span>
                 )}
               </div>

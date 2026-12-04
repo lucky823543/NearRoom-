@@ -3,6 +3,7 @@ import {LayoutGrid, MapPin, Search, ShieldCheck, Video, X} from 'lucide-react';
 import {getDistanceKm, PUNE_CENTER} from '../data/puneRooms';
 import {RoomListing} from '../types';
 import {MultiRoomGoogleMap} from './PropertyGoogleMap';
+import {useLanguage} from '../i18n/LanguageContext';
 
 interface MapSearchViewProps {
   rooms: RoomListing[];
@@ -27,6 +28,7 @@ export const MapSearchView: React.FC<MapSearchViewProps> = ({
   onExitOfflineMode,
   mapsQuotaExceeded,
 }) => {
+  const {t} = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid');
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -80,7 +82,7 @@ export const MapSearchView: React.FC<MapSearchViewProps> = ({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search any city, area, address, or room in India..."
+            placeholder={t('searchRoomsPlaceholder')}
             className="w-full rounded-xl border border-teal-900/15 dark:border-slate-700 bg-white/95 dark:bg-slate-900 pl-10 pr-10 py-2.5 text-sm text-[#1E293B] dark:text-slate-100 shadow-sm shadow-teal-950/5 focus:outline-2 focus:outline-[#00897B]"
           />
           {searchQuery && (
@@ -90,7 +92,7 @@ export const MapSearchView: React.FC<MapSearchViewProps> = ({
                 setSearchQuery('');
                 searchInputRef.current?.focus();
               }}
-              aria-label="Clear search"
+              aria-label={t('clearSearch')}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
               <X className="w-4 h-4" />
@@ -109,7 +111,7 @@ export const MapSearchView: React.FC<MapSearchViewProps> = ({
             }`}
           >
             <LayoutGrid className="w-3.5 h-3.5" />
-            Rooms
+            {t('navRooms')}
           </button>
           <button
             type="button"
@@ -121,21 +123,21 @@ export const MapSearchView: React.FC<MapSearchViewProps> = ({
             }`}
           >
             <MapPin className="w-3.5 h-3.5" />
-            Google Map
+            {t('googleMap')}
           </button>
         </div>
       </div>
 
       {offlineModeView && (
         <div className="flex items-center justify-between gap-2 rounded-xl border border-teal-900/10 dark:border-slate-800 bg-white/95 dark:bg-slate-900 px-3.5 py-2 text-xs text-slate-600 dark:text-slate-300 shadow-sm">
-          <span className="font-medium">Saved NearRooms ({filteredRooms.length})</span>
+          <span className="font-medium">{t('savedRooms')} ({filteredRooms.length})</span>
           {onExitOfflineMode && (
             <button
               type="button"
               onClick={onExitOfflineMode}
               className="font-semibold text-[#00897B] dark:text-teal-400 hover:underline"
             >
-              Show All Rooms
+              {t('showAllRooms')}
             </button>
           )}
         </div>
@@ -145,10 +147,10 @@ export const MapSearchView: React.FC<MapSearchViewProps> = ({
       {filteredRooms.length === 0 ? (
         <div className="rounded-xl border border-teal-900/10 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 shadow-sm p-8 text-center space-y-3">
           <p className="text-sm font-semibold text-[#1E293B] dark:text-slate-100">
-            No matching rooms found
+            {t('noMatchingRooms')}
           </p>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Try searching another area, room type, or rent amount.
+            {t('noMatchingRoomsSub')}
           </p>
           {searchQuery.trim() !== '' && (
             <button
@@ -156,7 +158,7 @@ export const MapSearchView: React.FC<MapSearchViewProps> = ({
               onClick={() => setSearchQuery('')}
               className="px-4 py-1.5 text-xs font-semibold rounded-lg bg-[#00897B] text-white hover:bg-[#00796B] transition-colors"
             >
-              Clear Search
+              {t('clearSearch')}
             </button>
           )}
           {offlineModeView && onExitOfflineMode && (
@@ -165,7 +167,7 @@ export const MapSearchView: React.FC<MapSearchViewProps> = ({
               onClick={onExitOfflineMode}
               className="px-4 py-1.5 text-xs font-semibold rounded-lg border border-[#00897B] text-[#00897B] dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/30 transition-colors"
             >
-              Browse All NearRooms
+              {t('browseAllRooms')}
             </button>
           )}
         </div>
@@ -228,7 +230,7 @@ export const MapSearchView: React.FC<MapSearchViewProps> = ({
                     <span>{room.roomType}</span>
                     {room.videoUrl && (
                       <span className="inline-flex items-center gap-0.5 text-[#EA580C] dark:text-orange-400 font-medium">
-                        · <Video className="w-3 h-3" /> Video
+                        · <Video className="w-3 h-3" /> {t('video')}
                       </span>
                     )}
                   </p>
