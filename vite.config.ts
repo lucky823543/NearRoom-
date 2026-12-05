@@ -12,32 +12,37 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['apple-touch-icon.png', 'icon.svg'],
+        includeAssets: [
+          'apple-touch-icon.png',
+          'kamrago-icon-192.png',
+          'kamrago-icon-512.png',
+          'kamrago-maskable-512.png',
+        ],
         manifest: {
           id: '/',
           name: 'Kamrago — Room & Rental Hub',
           short_name: 'Kamrago',
           description: 'Verified rooms across India, direct owner chat, rent tracking, and offline lease vault.',
           theme_color: '#0D9488',
-          background_color: '#0F172A',
+          background_color: '#0E1E26',
           display: 'standalone',
           start_url: '/',
           scope: '/',
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: '/kamrago-icon-192.png',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png',
+              src: '/kamrago-icon-512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png',
+              src: '/kamrago-maskable-512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
@@ -45,6 +50,9 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          cleanupOutdatedCaches: true,
+          skipWaiting: true,
+          clientsClaim: true,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff,woff2}'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           runtimeCaching: [
